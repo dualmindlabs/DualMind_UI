@@ -93,7 +93,7 @@ test('webhook is off without LEAD_WEBHOOK_URL; notify sends bearer token when se
   const lead: any = validateLead(valid).lead;
   expect(await notify({}, lead, 'IN', async () => { throw new Error('no'); })).toBe(false);
   let seen: any;
-  await notify({ LEAD_WEBHOOK_URL: 'https://h/x', LEAD_WEBHOOK_TOKEN: 't' }, lead, 'IN', async (_u: string, init: any) => { seen = init; return new Response('ok'); });
+  await notify({ LEAD_WEBHOOK_URL: 'https://h/x', LEAD_WEBHOOK_TOKEN: 't' }, lead, 'IN', (async (_u: any, init: any) => { seen = init; return new Response('ok'); }) as any);
   expect(seen.headers.Authorization).toBe('Bearer t');
   expect(JSON.parse(seen.body).text).toContain('Acme');
 });
