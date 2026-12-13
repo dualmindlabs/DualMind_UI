@@ -23,7 +23,7 @@ export function PromptCard({ id, number, prompt, className }: PromptCardProps) {
         className,
       )}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus) [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2.5 min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus) [&::-webkit-details-marker]:hidden">
         <h2 id={id} className="shrink-0 text-caption font-semibold tracking-tight text-human">
           You<span className="sr-only">, prompt {number}</span>
         </h2>

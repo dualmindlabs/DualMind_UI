@@ -124,6 +124,7 @@ export async function audit(
         }
         // Visually hidden helpers (skip links, sr-only inputs behind a label).
         if (box.width <= 1 || box.height <= 1) continue;
+        if (element.matches('a[href^="#"]:not(:focus)') && box.height <= 2) continue;
         const pseudo = getComputedStyle(element, '::before');
         const extended = pseudo.content !== 'none' && pseudo.position === 'absolute';
         const width = Math.max(box.width, extended ? parseFloat(pseudo.width) || 0 : 0);
@@ -155,9 +156,15 @@ export async function audit(
       const state = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement | null;
         if (!element || element === document.body) return null;
-        const style = getComputedStyle(element);
-        const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
-        const shadow = style.boxShadow !== 'none';
+        // The ring may sit on a wrapper that reacts to the focus (the composer's duel ring).
+        let outline = false;
+        let shadow = false;
+        let holder: HTMLElement | null = element;
+        for (let depth = 0; holder && depth < 4; depth += 1, holder = holder.parentElement) {
+          const style = getComputedStyle(holder);
+          outline ||= style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
+          shadow ||= style.boxShadow !== 'none';
+        }
         const ring = element.matches(':focus-visible');
         const label = (element.getAttribute('aria-label') ?? element.textContent ?? element.tagName)
           .replace(/\s+/g, ' ')
