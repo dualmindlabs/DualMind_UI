@@ -19,18 +19,6 @@ const RETIRED_BARE_IDS: ReadonlySet<string> = new Set([
   'kimi-k2-instruct',
   'kimi-k2-instruct-0905',
   'llama-4-maverick-17b-128e-instruct',
-  'llama-4-scout-17b-16e-instruct',
-  'qwen3-32b',
-  'compound',
-]);
-
-/**
- * Models retired from a given day on (UTC), so the list can be written ahead of an announced
- * shutdown. Google routes the Gemini 2.5 pair away from 1 Dec 2026 (gemini-2.5-flash-lite stays).
- */
-const RETIRED_FROM: ReadonlyMap<string, string> = new Map([
-  ['gemini-2.5-pro', '2026-12-01'],
-  ['gemini-2.5-flash', '2026-12-01'],
 ]);
 
 /** Full model names (lower case) that are gone from their provider's catalogue. */
@@ -70,16 +58,9 @@ function bareId(modelName: string): string {
 }
 
 /** The retired rule alone: the API flag when present, else the named lists. */
-export function isRetiredModel(
-  modelName: string,
-  active?: boolean,
-  now: Date = new Date(),
-): boolean {
+export function isRetiredModel(modelName: string, active?: boolean): boolean {
   if (active !== undefined) return !active;
-  const id = bareId(modelName);
-  if (RETIRED_BARE_IDS.has(id) || RETIRED_FULL_NAMES.has(modelName.trim().toLowerCase())) return true;
-  const from = RETIRED_FROM.get(id);
-  return from !== undefined && now.getTime() >= Date.parse(`${from}T00:00:00Z`);
+  return RETIRED_BARE_IDS.has(bareId(modelName)) || RETIRED_FULL_NAMES.has(modelName.trim().toLowerCase());
 }
 
 export function modelAvailability(model: {
