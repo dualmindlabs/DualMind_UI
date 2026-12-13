@@ -1,2 +1,6 @@
+# early.dualmindlab.tech: the DualMind Arena waitlist. One public page; the signup endpoint is not for crawlers.
 User-agent: *
 Allow: /
+Disallow: /api/
+
+Sitemap: https://early.dualmindlab.tech/sitemap.xml

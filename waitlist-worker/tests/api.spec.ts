@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ALLOWED_HOSTS, clientKey, handleSignup, MAX_BODY_BYTES, MAX_USER_AGENT_LENGTH, normaliseEmail, sanitiseRef } from '../server/signup.js';
 import worker from '../worker.js';
 
@@ -266,4 +269,38 @@ test('an unknown address gets the 404 page with status 404', async () => {
   // No traffic headers that echo the referer.
   expect(response.headers.get('x-traffic-referer')).toBeNull();
   expect(response.headers.get('x-waitlist-traffic')).toBeNull();
+});
+
+// robots.txt and sitemap.xml are static files in public/. The Worker must hand them to the assets
+// binding as they are: no redirect, no waitlist page, no 404 page in their place.
+test.describe('robots.txt and sitemap.xml', () => {
+  const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+
+  test('robots.txt keeps the API out and points at this host\'s sitemap', () => {
+    const robots = readFileSync(join(publicDir, 'robots.txt'), 'utf8');
+    expect(robots).toContain('Disallow: /api/');
+    expect(robots).toContain('Sitemap: https://early.dualmindlab.tech/sitemap.xml');
+  });
+
+  test('sitemap.xml lists only early.dualmindlab.tech pages', () => {
+    const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8');
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    expect(locs).toContain('https://early.dualmindlab.tech/');
+    for (const loc of locs) expect(loc.startsWith('https://early.dualmindlab.tech/')).toBe(true);
+  });
+
+  for (const path of ['/robots.txt', '/sitemap.xml']) {
+    test(`the Worker serves ${path} from the assets without a redirect`, async () => {
+      const asset = new Response('file body', { status: 200 });
+      const seen: string[] = [];
+      const env = {
+        WISHLIST_ACTIVE: 'true',
+        ASSETS: { fetch: async (request: Request) => { seen.push(new URL(request.url).pathname); return asset; } },
+      };
+      const response = await worker.fetch(new Request(`${ORIGIN}${path}`), env);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('location')).toBeNull();
+      expect(seen).toEqual([path]);
+    });
+  }
 });
