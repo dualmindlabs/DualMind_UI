@@ -20,7 +20,7 @@ function TocLinks({ items, active }: { items: readonly TocItem[]; active: string
               href={`#${item.id}`}
               aria-current={current ? 'location' : undefined}
               className={cn(
-                'flex min-h-9 items-baseline gap-3 rounded-r-md border-l-2 py-2 pr-3 pl-3 transition-colors duration-(--dur-fast) ease-out-expo',
+                'flex min-h-11 items-baseline gap-3 rounded-r-md border-l-2 py-2 pr-3 pl-3 transition-colors duration-(--dur-fast) ease-out-expo',
                 current
                   ? 'border-human bg-human-tint font-medium text-fg'
                   : 'border-line text-fg-soft hover:border-line-strong hover:text-fg',

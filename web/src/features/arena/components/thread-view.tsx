@@ -146,8 +146,12 @@ export function ThreadView({ threadId }: { threadId: string | null }) {
             {MODE_DETAILS[mode].label}
             {thread ? (
               <span className="text-muted">
-                {' · '}
-                {thread.messageCount} {thread.messageCount === 1 ? 'turn' : 'turns'}
+                {thread.messageCount > 0 ? (
+                  <>
+                    {' · '}
+                    {thread.messageCount} {thread.messageCount === 1 ? 'turn' : 'turns'}
+                  </>
+                ) : null}
                 {time === null ? null : ` · ${formatThreadTime(time, now)}`}
               </span>
             ) : null}
