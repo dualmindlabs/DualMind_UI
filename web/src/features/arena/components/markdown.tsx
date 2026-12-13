@@ -98,11 +98,11 @@ function AnswerLink({ node: _node, href, children }: ComponentProps<'a'> & Extra
 }
 
 /**
- * An answer's headings sit under the pane's own heading (h3), so "# Title" becomes an h4 and
- * deeper ones h5 or h6; `data-level` keeps the author's level for the type scale.
+ * An answer's headings sit under the pane's own heading (h3), so every answer heading is an h4
+ * (jumping to h5 or h6 would skip a level, axe heading-order); `data-level` keeps the author's level for the type scale.
  */
 function heading(level: 1 | 2 | 3 | 4 | 5 | 6) {
-  const Tag = level === 1 ? 'h4' : level === 2 ? 'h5' : 'h6';
+  const Tag = 'h4';
   function AnswerHeading({ node: _node, children }: ComponentProps<'h1'> & ExtraProps) {
     return (
       <Tag data-level={level} dir="auto">
