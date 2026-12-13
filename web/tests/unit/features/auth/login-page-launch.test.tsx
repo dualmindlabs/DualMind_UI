@@ -113,7 +113,10 @@ describe('LoginPage launch polish', () => {
     );
     renderLogin(store(signIn));
     await userEvent.type(await screen.findByLabelText('Email'), 'ada@example.com');
-    await userEvent.type(screen.getByLabelText('Password', { selector: 'input' }), 'correct horse battery');
+    await userEvent.type(
+      screen.getByLabelText('Password', { selector: 'input' }),
+      'correct horse battery',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText(/Too many attempts/)).toBeVisible();
     await waitFor(() =>

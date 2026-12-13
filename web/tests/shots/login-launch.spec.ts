@@ -93,7 +93,10 @@ for (const vp of VIEWPORTS) {
         });
         for (let i = 0; i < 8; i += 1) {
           await page.keyboard.press('Tab');
-          expect(await dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
+          // Base UI's focus guards hand focus back a tick later, so poll instead of reading once.
+          await expect
+            .poll(() => dialog.evaluate(node => node.contains(document.activeElement)))
+            .toBe(true);
         }
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
