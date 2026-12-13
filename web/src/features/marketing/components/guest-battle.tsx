@@ -4,6 +4,8 @@ import { BattlesLeft } from '@/components/ui/battles-left';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { LazyMarkdown } from '@/features/arena';
+import { FreeLimitDialog, useLimitPrompt } from '@/features/limit';
+import { WAITLIST_URL } from '@/features/limit/lib/links';
 import { useApiClient } from '@/hooks/use-api-client';
 import { useFeatures } from '@/hooks/use-features';
 import { useQuota } from '@/hooks/use-quota';
@@ -22,10 +24,9 @@ type Phase =
   | { kind: 'idle' }
   | { kind: 'running' }
   | { kind: 'done'; battle: Battle; prompt: string }
-  | { kind: 'error'; message: string; usedUp?: boolean };
+  | { kind: 'error'; message: string; usedUp?: boolean; retryAfterMs?: number };
 
-/** Where a visitor who has used the free battles can leave an email (the waitlist site). */
-export const WAITLIST_URL = 'https://early.dualmindlab.tech/?ref=try';
+export { WAITLIST_URL };
 
 /** The codes of "no free battles left" (this address, this network, or the whole site for today). */
 const USED_UP_CODES = new Set(['GUEST_LIMIT', 'GUEST_NETWORK_LIMIT', 'GUEST_CAPACITY']);
@@ -55,13 +56,20 @@ export function guestBattleMessage(error: unknown): string {
 export const GUEST_SIGNUP_HREF = `${SIGNUP_PATH}?redirect=${encodeURIComponent('/')}`;
 
 /** The way out once the free battles are used up (a plain link, no script). */
-function WaitlistNote() {
+function WaitlistNote({ onOptions }: { onOptions: () => void }) {
   return (
     <p className="text-ui-sm text-fg" data-testid="guest-waitlist">
       <a className="font-medium underline underline-offset-2" href={WAITLIST_URL}>
         Join the waitlist
       </a>{' '}
-      and we will tell you when the Arena opens.
+      and we will tell you when the Arena opens.{' '}
+      <button
+        type="button"
+        className="font-medium underline underline-offset-2"
+        onClick={onOptions}
+      >
+        See your options
+      </button>
     </p>
   );
 }
@@ -90,6 +98,7 @@ export function GuestBattle({
   const statusId = useId();
   const siteKey = features.turnstileSiteKey;
   const quota = useQuota(features.guestBattle);
+  const limitPrompt = useLimitPrompt('guest');
 
   // The check loads only once the visitor shows interest (focus), and only when the feature is on.
   useEffect(() => {
@@ -130,7 +139,16 @@ export function GuestBattle({
       const battle = await api.startGuestBattle({ prompt: trimmed, turnstileToken: token });
       setPhase({ kind: 'done', battle, prompt: trimmed });
     } catch (error) {
-      setPhase({ kind: 'error', message: guestBattleMessage(error), usedUp: isUsedUp(error) });
+      const used = isUsedUp(error);
+      setPhase({
+        kind: 'error',
+        message: guestBattleMessage(error),
+        usedUp: used,
+        ...(isApiError(error) && error.retryAfterMs !== undefined
+          ? { retryAfterMs: error.retryAfterMs }
+          : {}),
+      });
+      if (used) limitPrompt.prompt();
     } finally {
       // A Turnstile token works once.
       setToken(null);
@@ -151,9 +169,10 @@ export function GuestBattle({
 
   return (
     <section
+      id="try"
       aria-labelledby={`${inputId}-title`}
       data-testid="guest-battle"
-      className="mx-auto max-w-page px-4 py-16 sm:px-6"
+      className="mx-auto max-w-page scroll-mt-20 px-4 py-16 sm:px-6"
     >
       <div className="surface-duel mx-auto grid max-w-3xl gap-5 p-6 sm:p-8">
         <div className="grid gap-1.5">
@@ -218,7 +237,7 @@ export function GuestBattle({
                   />
                 ) : null}
               </div>
-              {usedUp ? <WaitlistNote /> : null}
+              {usedUp ? <WaitlistNote onOptions={limitPrompt.show} /> : null}
             </div>
           </div>
         ) : (
@@ -274,7 +293,7 @@ export function GuestBattle({
                     ? 'Asking two models.'
                     : 'No models are named until you have an account and vote.'}
             </p>
-            {usedUp ? <WaitlistNote /> : null}
+            {usedUp ? <WaitlistNote onOptions={limitPrompt.show} /> : null}
             <p className="text-caption text-muted">
               Answers are written by AI and can be wrong. Your question is sent to the model
               providers and stored without an account or user id.{' '}
@@ -285,6 +304,14 @@ export function GuestBattle({
           </form>
         )}
       </div>
+      <FreeLimitDialog
+        open={limitPrompt.open}
+        onOpenChange={limitPrompt.setOpen}
+        audience="guest"
+        limit={quota.guest?.limit ?? null}
+        retryAfterMs={phase.kind === 'error' ? (phase.retryAfterMs ?? null) : null}
+        onSignUp={signUp}
+      />
     </section>
   );
 }

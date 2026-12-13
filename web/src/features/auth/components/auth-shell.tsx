@@ -13,7 +13,16 @@ import { LegalFooter } from './legal-footer';
  * card, legal links) and, on wide screens, the brand panel with a sample duel. On phones the two
  * Minds' pools of light sit behind the top of the page, so the colour identity is there too.
  */
-export function AuthShell({ quote, children }: { quote: BrandQuote; children: ReactNode }) {
+export function AuthShell({
+  quote,
+  points = false,
+  children,
+}: {
+  quote: BrandQuote;
+  /** Show the value points in the brand panel (the sign-in page). */
+  points?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="grid min-h-svh bg-bg lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <SkipLink />
@@ -41,7 +50,7 @@ export function AuthShell({ quote, children }: { quote: BrandQuote; children: Re
         </main>
         <LegalFooter />
       </div>
-      <BrandPanel quote={quote} />
+      <BrandPanel quote={quote} points={points} />
     </div>
   );
 }

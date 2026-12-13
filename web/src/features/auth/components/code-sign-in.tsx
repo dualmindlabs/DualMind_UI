@@ -9,12 +9,15 @@ import { saveAuthHandoff } from '@/lib/session/auth-handoff';
 import {
   authErrorMessage,
   callbackUrl,
+  isAuthRateLimited,
   normalizeEmail,
   normalizePhone,
   validateEmail,
   validatePhone,
 } from '@/lib/supabase';
 
+import { RESEND_COOLDOWN_SECONDS } from '../content/copy';
+import { useCooldown } from '../hooks/use-cooldown';
 import { CodeStep } from './code-step';
 import { FormStatus } from './form-status';
 
@@ -62,6 +65,7 @@ export function CodeSignIn({
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const cooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
 
   const send = async (target: string): Promise<string | null> => {
     try {
@@ -77,6 +81,7 @@ export function CodeSignIn({
       if (error) throw error;
       return null;
     } catch (error) {
+      if (isAuthRateLimited(error)) cooldown.start();
       return authErrorMessage(error);
     }
   };
@@ -164,8 +169,8 @@ export function CodeSignIn({
         }
       </Field>
       <FormStatus error={formError} status={null} />
-      <Button type="submit" className="w-full" loading={pending}>
-        {copy.send}
+      <Button type="submit" className="w-full" loading={pending} disabled={cooldown.remaining > 0}>
+        {cooldown.remaining > 0 ? `Try again in ${cooldown.remaining} s` : copy.send}
       </Button>
     </form>
   );

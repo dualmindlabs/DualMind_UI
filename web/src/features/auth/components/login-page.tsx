@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { config } from '@/config/env';
 import { buildFlags } from '@/config/features';
 import { supabaseConfig } from '@/config/supabase';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import { browserLocalStorage, sendLoginNotice, SIGNUP_PATH, withRedirect } from '@/lib/supabase';
 
 import { QUOTES } from '../content/copy';
@@ -15,9 +16,12 @@ import { AuthHeading } from './auth-heading';
 import { AuthShell } from './auth-shell';
 import { CodeSignIn } from './code-sign-in';
 import { FormStatus } from './form-status';
+import { GuestTryLink } from './guest-try-link';
 import { OAuthButtons, OrDivider } from './oauth-buttons';
+import { OfflineNotice } from './offline-notice';
 import { PasswordSignIn } from './password-sign-in';
 import { PromptDraftNotice } from './prompt-draft-notice';
+import { ValuePoints } from './value-points';
 
 const TAB = 'h-11 flex-1 px-2 pointer-coarse:h-11';
 
@@ -31,6 +35,7 @@ export function LoginPage() {
   const target = useRedirectTarget();
   const { search } = useLocation();
   const [providerError, setProviderError] = useState<string | null>(null);
+  const online = useOnlineStatus();
 
   const onSignedIn = (session: Session) => {
     if (supabaseConfig) {
@@ -40,7 +45,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell quote={QUOTES.login}>
+    <AuthShell quote={QUOTES.login} points>
       <div className="grid gap-8">
         <AuthHeading
           eyebrow="Sign in"
@@ -48,11 +53,13 @@ export function LoginPage() {
           voice="Arena."
           lead="Your battles, votes and threads are where you left them."
         />
+        <ValuePoints className="lg:hidden" />
         <PromptDraftNotice title="Sign in to run your prompt" />
         <AuthGate target={target}>
           <div className="grid gap-6">
+            <OfflineNotice />
             <div className="grid gap-3">
-              <OAuthButtons onError={setProviderError} />
+              <OAuthButtons onError={setProviderError} disabled={!online} />
               <FormStatus error={providerError} status={null} />
             </div>
             <OrDivider
@@ -95,6 +102,7 @@ export function LoginPage() {
             Create an account
           </Link>
         </p>
+        <GuestTryLink />
       </div>
     </AuthShell>
   );

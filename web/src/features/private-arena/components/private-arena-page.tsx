@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { AccountMenu, LazyMarkdown } from '@/features/arena';
+import { FreeLimitDialog, useLimitPrompt } from '@/features/limit';
 import { useApiClient } from '@/hooks/use-api-client';
 import { useAuth } from '@/hooks/use-auth';
 import { useFeatures } from '@/hooks/use-features';
@@ -20,6 +21,8 @@ import { useRequireAuth } from '@/hooks/use-require-auth';
 import {
   apiKeys,
   getUserMessage,
+  isApiError,
+  isRateLimitError,
   PRIVATE_ARENA_MAX_ARENAS,
   type PrivateArena,
   privateArenasQuery,
@@ -191,6 +194,9 @@ function Runner({ arena, onDeleted }: { arena: PrivateArena; onDeleted: () => vo
   const [confirmDelete, setConfirmDelete] = useState(false);
   const next = nextPromptIndex(done, arena.promptCount);
   const quota = useQuota(true);
+  const limitPrompt = useLimitPrompt('account');
+  const [retryAfterMs, setRetryAfterMs] = useState<number | null>(null);
+  const outOfBattles = quota.privateArena !== null && quota.privateArena.remaining <= 0;
 
   const start = async () => {
     if (next === null || round.kind === 'loading') return;
@@ -201,6 +207,10 @@ function Runner({ arena, onDeleted }: { arena: PrivateArena; onDeleted: () => vo
       quota.refresh();
     } catch (error) {
       setRound({ kind: 'error', message: getUserMessage(error) });
+      if (isRateLimitError(error)) {
+        setRetryAfterMs(isApiError(error) ? (error.retryAfterMs ?? null) : null);
+        limitPrompt.prompt();
+      }
     }
   };
 
@@ -315,8 +325,20 @@ function Runner({ arena, onDeleted }: { arena: PrivateArena; onDeleted: () => vo
               noun="private battles"
             />
           ) : null}
+          {outOfBattles ? (
+            <Button variant="ghost" size="sm" onClick={limitPrompt.show}>
+              See your options
+            </Button>
+          ) : null}
         </div>
       )}
+      <FreeLimitDialog
+        open={limitPrompt.open}
+        onOpenChange={limitPrompt.setOpen}
+        audience="account"
+        limit={quota.privateArena?.limit ?? null}
+        retryAfterMs={retryAfterMs}
+      />
       {round.kind === 'error' ? (
         <p role="alert" className="text-ui-sm text-bad">
           {round.message}

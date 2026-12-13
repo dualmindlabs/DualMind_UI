@@ -9,11 +9,14 @@ import { useAuth } from '@/hooks/use-auth';
 import {
   authErrorMessage,
   FORGOT_PASSWORD_PATH,
+  isAuthRateLimited,
   normalizeEmail,
   validateEmail,
   validatePasswordPresent,
 } from '@/lib/supabase';
 
+import { RESEND_COOLDOWN_SECONDS } from '../content/copy';
+import { useCooldown } from '../hooks/use-cooldown';
 import { FormStatus } from './form-status';
 import { PasswordInput } from './password-input';
 
@@ -31,6 +34,7 @@ export function PasswordSignIn({ onSignedIn }: { onSignedIn: (session: Session) 
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const cooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -60,6 +64,7 @@ export function PasswordSignIn({ onSignedIn }: { onSignedIn: (session: Session) 
     } catch (error) {
       setStatus(null);
       setFormError(authErrorMessage(error));
+      if (isAuthRateLimited(error)) cooldown.start();
       setPending(false);
     }
   };
@@ -107,8 +112,8 @@ export function PasswordSignIn({ onSignedIn }: { onSignedIn: (session: Session) 
         </Link>
       </div>
       <FormStatus error={formError} status={status} />
-      <Button type="submit" className="w-full" loading={pending}>
-        Sign in
+      <Button type="submit" className="w-full" loading={pending} disabled={cooldown.remaining > 0}>
+        {cooldown.remaining > 0 ? `Try again in ${cooldown.remaining} s` : 'Sign in'}
       </Button>
     </form>
   );

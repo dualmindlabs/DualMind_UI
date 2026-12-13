@@ -84,3 +84,12 @@ export function authErrorMessage(error: unknown): string {
   }
   return GENERIC_AUTH_ERROR;
 }
+
+/** True for a Supabase "too many requests" answer (429, or one of the rate-limit codes). */
+export function isAuthRateLimited(error: unknown): boolean {
+  const code = field(error, 'code');
+  if (typeof code === 'string' && /rate_limit/.test(code)) return true;
+  if (field(error, 'status') === 429) return true;
+  const message = field(error, 'message');
+  return typeof message === 'string' && /rate limit|too many/i.test(message);
+}

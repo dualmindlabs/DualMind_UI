@@ -73,6 +73,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://e2eproject.supabase.co
           VITE_SUPABASE_ANON_KEY: e2e-anon-key-not-a-real-key
+          # On so the guest try-it section and the limit pop-up can be shot (the API is mocked).
+          VITE_FEATURE_GUEST_BATTLE: 'true'
         run: node build.js
       - name: Install Playwright Chromium
         working-directory: site/web
