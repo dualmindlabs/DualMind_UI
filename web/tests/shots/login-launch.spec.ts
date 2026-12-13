@@ -91,6 +91,10 @@ for (const vp of VIEWPORTS) {
         await page.screenshot({
           path: path.join(OUT, `limit-dialog__${vp.name}__${theme}.png`),
         });
+        for (let i = 0; i < 8; i += 1) {
+          await page.keyboard.press('Tab');
+          expect(await dialog.evaluate(node => node.contains(document.activeElement))).toBe(true);
+        }
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
         await expect(options).toBeFocused();
