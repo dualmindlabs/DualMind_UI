@@ -88,6 +88,7 @@ for (const vp of VIEWPORTS) {
           'href',
           'https://dualmindlab.tech/pricing',
         );
+        await page.waitForTimeout(600);
         await page.screenshot({
           path: path.join(OUT, `limit-dialog__${vp.name}__${theme}.png`),
         });
