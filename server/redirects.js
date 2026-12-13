@@ -121,6 +121,7 @@ export function redirectResponse(url, rules = LEGACY_REDIRECTS) {
  */
 export const TRAILING_SLASH_PAGES = new Set([
   '/design',
+  '/data',
   '/leaderboard',
   '/models',
   '/methodology',

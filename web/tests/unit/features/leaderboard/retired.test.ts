@@ -21,7 +21,7 @@ describe('isRetiredModel', () => {
     expect(isRetiredModel('gemini-2.0-flash')).toBe(true);
     expect(isRetiredModel('gemini-2.0-flash-lite')).toBe(true);
     // Models that are still served.
-    expect(isRetiredModel('gemini-2.5-flash')).toBe(false);
+    expect(isRetiredModel('gemini-2.5-flash-lite')).toBe(false);
     expect(isRetiredModel('openai/gpt-oss-120b')).toBe(false);
     expect(isRetiredModel('@cf/qwen/qwen3-30b-a3b-fp8')).toBe(false);
   });
@@ -49,5 +49,14 @@ describe('isRetiredModel', () => {
     // Same family, still in the catalogue.
     expect(isRetiredModel('@cf/meta/llama-3.1-8b-instruct-fp8')).toBe(false);
     expect(isRetiredModel('@cf/meta/llama-3.2-3b-instruct')).toBe(false);
+  });
+
+  it('retires the Gemini 2.5 pair from 1 Dec 2026 and keeps flash-lite', () => {
+    const before = new Date('2026-11-30T23:59:59Z');
+    const after = new Date('2026-12-01T00:00:00Z');
+    expect(isRetiredModel('gemini-2.5-pro', undefined, before)).toBe(false);
+    expect(isRetiredModel('google/gemini-2.5-pro', undefined, after)).toBe(true);
+    expect(isRetiredModel('gemini-2.5-flash', undefined, after)).toBe(true);
+    expect(isRetiredModel('gemini-2.5-flash-lite', undefined, after)).toBe(false);
   });
 });
