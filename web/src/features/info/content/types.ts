@@ -96,7 +96,15 @@ export interface PageContent {
 }
 
 export type PageSlug =
-  'about' | 'credits' | 'data' | 'how-it-works' | 'faq' | 'pricing' | 'privacy' | 'terms' | 'cookies';
+  | 'about'
+  | 'credits'
+  | 'data'
+  | 'how-it-works'
+  | 'faq'
+  | 'pricing'
+  | 'privacy'
+  | 'terms'
+  | 'cookies';
 
 /** Longest allowed meta description. */
 export const MAX_DESCRIPTION_LENGTH = 155;
