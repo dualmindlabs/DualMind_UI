@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Public "try it" without an account (flag off by default)
+
+- **Guest battle**: a few free tries a day (the backend sets the number), "Try another question" after each, a counter, an "AI-generated" label on every answer, a short privacy line, and a "Come back tomorrow, or join the waitlist" state with a link to the waitlist when the address, network or whole site has used its free battles. Still behind `VITE_FEATURE_GUEST_BATTLE` and the backend `guestBattle` flag. The privacy text says how the IP is used.
+
 ### Cycle 4 trust sweep ([#136](https://github.com/dualmindlabs/DualMind_UI/issues/136))
 
 - **Rating claims**: the live waitlist (hero, value points, leaderboard note, `og:description`), the landing closing call to action, the leaderboard heading, the footer line and web manifest, the sign-up and how-it-works descriptions, the methodology intro, the README and the design kit no longer say that votes move a public Elo board. A guard test scans `web/src`, `waitlist-worker`, `server` and the README. The landing and leaderboard share images are `/og/landing-v2.png` and `/og/leaderboard-v2.png` (new names, so unfurlers refetch); `/og/*` is revalidated, not immutable.
