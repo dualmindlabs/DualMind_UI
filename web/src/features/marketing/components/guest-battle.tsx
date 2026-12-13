@@ -22,15 +22,28 @@ type Phase =
   | { kind: 'idle' }
   | { kind: 'running' }
   | { kind: 'done'; battle: Battle; prompt: string }
-  | { kind: 'error'; message: string };
+  | { kind: 'error'; message: string; usedUp?: boolean };
+
+/** Where a visitor who has used the free battles can leave an email (the waitlist site). */
+export const WAITLIST_URL = 'https://early.dualmindlab.tech/?ref=try';
+
+/** The codes of "no free battles left" (this address, this network, or the whole site for today). */
+const USED_UP_CODES = new Set(['GUEST_LIMIT', 'GUEST_NETWORK_LIMIT', 'GUEST_CAPACITY']);
+
+/** True when the API says the free battles are used up (per address, per network or site-wide). */
+export function isUsedUp(error: unknown): boolean {
+  return (
+    (isApiError(error) && USED_UP_CODES.has(error.code)) || isApiErrorKind(error, 'rate_limited')
+  );
+}
 
 /** What the visitor reads for a failed guest battle. */
 export function guestBattleMessage(error: unknown): string {
   if (isApiError(error) && error.code === 'TURNSTILE_FAILED') {
     return 'The check did not pass. Try again.';
   }
-  if (isApiErrorKind(error, 'rate_limited')) {
-    return 'You have used today’s free battle. Create a free account to keep going.';
+  if (isUsedUp(error)) {
+    return 'The free battles are used up for today. Come back tomorrow, or join the waitlist.';
   }
   if (isApiErrorKind(error, 'not_found')) {
     return 'The free battle is not available right now. Create an account to run battles.';
@@ -41,8 +54,20 @@ export function guestBattleMessage(error: unknown): string {
 /** The sign-up page, with the prompt kept for the arena (the draft is read once after sign-in). */
 export const GUEST_SIGNUP_HREF = `${SIGNUP_PATH}?redirect=${encodeURIComponent('/')}`;
 
+/** The way out once the free battles are used up (a plain link, no script). */
+function WaitlistNote() {
+  return (
+    <p className="text-ui-sm text-fg" data-testid="guest-waitlist">
+      <a className="font-medium underline underline-offset-2" href={WAITLIST_URL}>
+        Join the waitlist
+      </a>{' '}
+      and we will tell you when the Arena opens.
+    </p>
+  );
+}
+
 /**
- * "Try one battle without an account" (flag off by default). One prompt of up to 500 characters,
+ * "Try DualMind without an account" (flag off by default). One prompt of up to 500 characters,
  * a Cloudflare Turnstile check, two anonymous answers. Voting is for accounts: after the answers
  * the page asks the visitor to sign up to run the prompt again as a rated battle (a guest battle has no owner, so it cannot be voted on). No model name is ever shown
  * here, even if the API sends one.
@@ -92,7 +117,11 @@ export function GuestBattle({
 
   const trimmed = prompt.trim();
   const running = phase.kind === 'running';
-  const canRun = trimmed !== '' && token !== null && !running;
+  // The counter is a display aid: only a count of zero (or a "used up" answer) stops the form.
+  const usedUp =
+    (quota.guest !== null && quota.guest.remaining <= 0) ||
+    (phase.kind === 'error' && phase.usedUp === true);
+  const canRun = trimmed !== '' && token !== null && !running && !usedUp;
 
   const run = async () => {
     if (!canRun || token === null) return;
@@ -101,13 +130,18 @@ export function GuestBattle({
       const battle = await api.startGuestBattle({ prompt: trimmed, turnstileToken: token });
       setPhase({ kind: 'done', battle, prompt: trimmed });
     } catch (error) {
-      setPhase({ kind: 'error', message: guestBattleMessage(error) });
+      setPhase({ kind: 'error', message: guestBattleMessage(error), usedUp: isUsedUp(error) });
     } finally {
       // A Turnstile token works once.
       setToken(null);
       quota.refresh();
       handle.current?.reset();
     }
+  };
+
+  const another = () => {
+    setPrompt('');
+    setPhase({ kind: 'idle' });
   };
 
   const signUp = () => {
@@ -124,11 +158,11 @@ export function GuestBattle({
       <div className="surface-duel mx-auto grid max-w-3xl gap-5 p-6 sm:p-8">
         <div className="grid gap-1.5">
           <h2 id={`${inputId}-title`} className="text-h3 text-fg">
-            Try one battle, no account
+            Try DualMind, no account
           </h2>
           <p className="text-ui-sm text-fg-soft">
-            Ask one question and read two anonymous answers. Voting and the reveal of the models are
-            for accounts, and a free account takes a minute.
+            Ask a question and read two anonymous answers from two AI models. You get a few free
+            tries a day. Voting and the reveal of the models are for accounts.
           </p>
         </div>
 
@@ -151,6 +185,13 @@ export function GuestBattle({
                 >
                   <h3 className="text-caption font-semibold text-fg-soft">Answer {label}</h3>
                   <LazyMarkdown className="answer-prose text-ui-sm text-fg">{text}</LazyMarkdown>
+                  <p
+                    data-testid="ai-label"
+                    className="text-caption text-muted"
+                    title="This answer was written by an AI model (EU AI Act, Article 50)."
+                  >
+                    AI-generated
+                  </p>
                 </article>
               ))}
             </div>
@@ -160,9 +201,24 @@ export function GuestBattle({
                 account to run your prompt again as a rated battle, then vote and see which models
                 wrote the answers.
               </p>
-              <Button className="w-fit" onClick={signUp}>
-                Sign up to run it as a rated battle
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button className="w-fit" onClick={signUp}>
+                  Sign up to run it as a rated battle
+                </Button>
+                {usedUp ? null : (
+                  <Button variant="secondary" className="w-fit" onClick={another}>
+                    Try another question
+                  </Button>
+                )}
+                {quota.guest ? (
+                  <BattlesLeft
+                    remaining={quota.guest.remaining}
+                    limit={quota.guest.limit}
+                    noun="free battles"
+                  />
+                ) : null}
+              </div>
+              {usedUp ? <WaitlistNote /> : null}
             </div>
           </div>
         ) : (
@@ -182,7 +238,7 @@ export function GuestBattle({
               rows={3}
               maxLength={GUEST_PROMPT_MAX_CHARS}
               value={prompt}
-              disabled={running}
+              disabled={running || usedUp}
               placeholder="Ask anything, in up to 500 characters"
               aria-describedby={statusId}
               onFocus={() => setArmed(true)}
@@ -210,11 +266,21 @@ export function GuestBattle({
               data-testid="guest-battle-status"
               className="min-h-5 text-ui-sm text-fg-soft"
             >
-              {phase.kind === 'error'
-                ? phase.message
-                : running
-                  ? 'Asking two models.'
-                  : 'No models are named until you have an account and vote.'}
+              {usedUp
+                ? 'The free battles are used up for today. Come back tomorrow, or join the waitlist.'
+                : phase.kind === 'error'
+                  ? phase.message
+                  : running
+                    ? 'Asking two models.'
+                    : 'No models are named until you have an account and vote.'}
+            </p>
+            {usedUp ? <WaitlistNote /> : null}
+            <p className="text-caption text-muted">
+              Answers are written by AI and can be wrong. Your question is sent to the model
+              providers and stored without an account or user id.{' '}
+              <a className="underline underline-offset-2" href="/privacy/">
+                Privacy
+              </a>
             </p>
           </form>
         )}

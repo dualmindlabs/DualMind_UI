@@ -4,7 +4,11 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiProvider } from '@/components/layout/api-provider';
-import { GUEST_SIGNUP_HREF, GuestBattle } from '@/features/marketing/components/guest-battle';
+import {
+  GUEST_SIGNUP_HREF,
+  GuestBattle,
+  WAITLIST_URL,
+} from '@/features/marketing/components/guest-battle';
 import { createApiClient, createQueryClient } from '@/lib/api';
 import { PROMPT_DRAFT_KEY } from '@/lib/session/prompt-draft';
 import { renderTurnstile } from '@/lib/turnstile';
@@ -139,5 +143,69 @@ describe('GuestBattle', () => {
     expect(await screen.findByTestId('guest-battle-status')).toHaveTextContent(
       /check did not pass/,
     );
+  });
+
+  async function runOnce(prompt = 'Hello') {
+    await userEvent.type(screen.getByLabelText('Your prompt for the free battle'), prompt);
+    const run = screen.getByRole('button', { name: 'Run the battle' });
+    await waitFor(() => expect(run).toBeEnabled());
+    await userEvent.click(run);
+  }
+
+  const answers = {
+    comparisonId: 'c1',
+    agent1: { message: 'The first answer' },
+    agent2: { message: 'The second answer' },
+  };
+
+  it('labels each answer as AI-generated and offers another try while some are left', async () => {
+    quotaState.value = {
+      guest: { enabled: true, limit: 3, remaining: 2 },
+      privateArena: null,
+      refresh: () => {},
+    };
+    renderGuest(jsonResponse(answers));
+    await runOnce();
+    await screen.findByTestId('guest-battle-result');
+    expect(screen.getAllByTestId('ai-label')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: 'Try another question' }));
+    expect(screen.queryByTestId('guest-battle-result')).toBeNull();
+    expect(screen.getByLabelText('Your prompt for the free battle')).toHaveValue('');
+  });
+
+  it('offers the waitlist, not another try, when none are left', () => {
+    quotaState.value = {
+      guest: { enabled: true, limit: 3, remaining: 0 },
+      privateArena: null,
+      refresh: () => {},
+    };
+    renderGuest(jsonResponse({}));
+    expect(screen.getByRole('button', { name: 'Run the battle' })).toBeDisabled();
+    expect(screen.getByLabelText('Your prompt for the free battle')).toBeDisabled();
+    expect(screen.getByTestId('guest-battle-status')).toHaveTextContent(/Come back tomorrow/);
+    expect(screen.getByRole('link', { name: 'Join the waitlist' })).toHaveAttribute(
+      'href',
+      WAITLIST_URL,
+    );
+  });
+
+  it.each([
+    ['GUEST_LIMIT', 429],
+    ['GUEST_NETWORK_LIMIT', 429],
+    ['GUEST_CAPACITY', 503],
+  ])('says to come back tomorrow on %s and links the waitlist', async (code, status) => {
+    renderGuest(jsonResponse({ code, message: 'x' }, { status }));
+    await runOnce();
+    expect(await screen.findByTestId('guest-battle-status')).toHaveTextContent(
+      /Come back tomorrow, or join the waitlist/,
+    );
+    expect(screen.getByRole('link', { name: 'Join the waitlist' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Run the battle' })).toBeDisabled();
+  });
+
+  it('says answers are AI-written and links the privacy page', () => {
+    renderGuest(jsonResponse({}));
+    expect(document.body).toHaveTextContent('Answers are written by AI');
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy/');
   });
 });

@@ -68,7 +68,7 @@ export const privacyContent: PageContent = {
             {
               term: 'Trying a battle without an account',
               description:
-                'If the free battle is switched on and you use it, the prompt you type (up to 500 characters) and the two answers are processed by the DualMind API and the model providers. They are stored without an account or user id, so we cannot link them to you or show them to you again, and you cannot vote on them. The check that stops bots is Cloudflare Turnstile: it loads a script from challenges.cloudflare.com and Cloudflare reads signals from your browser to decide whether you are a person. Your IP address is used for a daily limit per address.',
+                'If the free battles are switched on and you use them (a few a day), each prompt you type (up to 500 characters) and the two answers are processed by the DualMind API and the model providers. They are stored without an account or user id, so we cannot link them to you or show them to you again, and you cannot vote on them. The check that stops bots is Cloudflare Turnstile: it loads a script from challenges.cloudflare.com and Cloudflare reads signals from your browser to decide whether you are a person. Your IP address is used only for the daily limit: it is turned into a one-way key held in the server’s memory, it is not written to our database, and the count resets when the server restarts or the day ends. The answers are written by AI models and can be wrong.',
             },
             {
               term: 'Shared threads',

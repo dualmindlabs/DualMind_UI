@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Public "try it" without an account (flag off by default)
+
+- **Guest battle**: a few free tries a day (the backend sets the number), "Try another question" after each, a counter, an "AI-generated" label on every answer, a short privacy line, and a "Come back tomorrow, or join the waitlist" state with a link to the waitlist when the address, network or whole site has used its free battles. Still behind `VITE_FEATURE_GUEST_BATTLE` and the backend `guestBattle` flag. The privacy text says how the IP is used.
+
 ### Cycle 5 truth and auth ([#138](https://github.com/dualmindlabs/DualMind_UI/issues/138))
 
 - **Models you can meet**: the leaderboard, the Models page and "In the arena now" no longer present every row as a model for blind battles. Pick-only models (the `cloudflare` provider is never drawn for a blind battle), retired models (15 Cloudflare ones gone from its catalogue, more Groq and Google ones) and non-chat models (Llama Guard, SQLCoder, phi-2, the LoRA bases) are labelled, and left out by default. A switch on both pages (`?show=all`) adds them. The API's `active` and `blindEligible` flags decide as soon as they are sent; until then `contract/availability.ts` holds the lists. `/leaderboard.md` has the same words in its Status column.
