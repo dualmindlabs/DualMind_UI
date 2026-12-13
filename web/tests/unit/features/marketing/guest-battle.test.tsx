@@ -173,7 +173,7 @@ describe('GuestBattle', () => {
     expect(screen.getByLabelText('Your prompt for the free battle')).toHaveValue('');
   });
 
-  it('offers the waitlist, not another try, when none are left', async () => {
+  it('offers the waitlist, not another try, when none are left', () => {
     quotaState.value = {
       guest: { enabled: true, limit: 3, remaining: 0 },
       privateArena: null,
