@@ -54,3 +54,16 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 
 /** Seconds the callback page waits before it moves on by itself. */
 export const CALLBACK_REDIRECT_SECONDS = 4;
+
+/** What an account gets, in plain words. Shown beside the sign-in form. No claim beyond what the Arena does today. */
+export const VALUE_POINTS = [
+  {
+    title: 'Two blind answers',
+    text: 'Ask once and read two AI answers side by side, names hidden.',
+  },
+  { title: 'You decide', text: 'Vote for the better answer, then see which models wrote them.' },
+  {
+    title: 'Free during early access',
+    text: 'No card. More plans are coming, and we will say so first.',
+  },
+] as const;

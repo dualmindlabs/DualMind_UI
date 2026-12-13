@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -199,8 +199,27 @@ describe('GuestBattle', () => {
     expect(await screen.findByTestId('guest-battle-status')).toHaveTextContent(
       /Come back tomorrow, or join the waitlist/,
     );
-    expect(screen.getByRole('link', { name: 'Join the waitlist' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Run the battle' })).toBeDisabled();
+    expect(screen.getAllByRole('link', { name: /Join the waitlist/ }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Run the battle', hidden: true })).toBeDisabled();
+  });
+
+  it('opens the limit dialog once when the free battles run out, and Esc closes it', async () => {
+    renderGuest(
+      jsonResponse({ code: 'GUEST_LIMIT', message: 'x' }, { status: 429 }),
+      jsonResponse({ code: 'GUEST_LIMIT', message: 'x' }, { status: 429 }),
+    );
+    await runOnce();
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Free during early access. More plans coming.');
+    expect(within(dialog).getByRole('link', { name: /See pricing/ })).toHaveAttribute(
+      'href',
+      'https://dualmindlab.tech/pricing',
+    );
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // The way back is an explicit button, never a re-prompt.
+    await userEvent.click(screen.getByRole('button', { name: 'See your options' }));
+    expect(await screen.findByRole('dialog')).toBeVisible();
   });
 
   it('says answers are AI-written and links the privacy page', () => {

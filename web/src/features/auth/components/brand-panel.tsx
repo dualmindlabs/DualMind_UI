@@ -7,6 +7,7 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { cn } from '@/lib/utils/cn';
 
 import type { BrandQuote } from '../content/copy';
+import { ValuePoints } from './value-points';
 
 // Code-split: the shader loads only when the gate opens (never on phones or with reduced motion).
 const Silk = lazyWithRetry(
@@ -92,7 +93,7 @@ function SampleDuel() {
  * WebGL2), a sample duel and one short quote. Complementary content, so it is an <aside>; the
  * sample and the moving background are decorative and hidden from assistive technology.
  */
-export function BrandPanel({ quote }: { quote: BrandQuote }) {
+export function BrandPanel({ quote, points = false }: { quote: BrandQuote; points?: boolean }) {
   return (
     <aside
       aria-label="About DualMind Arena"
@@ -118,6 +119,7 @@ export function BrandPanel({ quote }: { quote: BrandQuote }) {
       <div className="grid flex-1 place-items-center">
         <SampleDuel />
       </div>
+      {points ? <ValuePoints className="max-w-md" /> : null}
       <figure className="max-w-md surface-float p-6">
         <blockquote className="text-h3 text-fg">
           <p>

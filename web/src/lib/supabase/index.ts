@@ -26,7 +26,12 @@ export {
   loadSupabaseClient,
   SupabaseUnavailableError,
 } from './client';
-export { authErrorMessage, GENERIC_AUTH_ERROR, NETWORK_AUTH_ERROR } from './errors';
+export {
+  authErrorMessage,
+  GENERIC_AUTH_ERROR,
+  isAuthRateLimited,
+  NETWORK_AUTH_ERROR,
+} from './errors';
 export { guardRedirect } from './guard';
 export { landingUrl, type UrlSnapshot } from './landing-url';
 export { migrateLegacySession, readLegacyTokens } from './migration';

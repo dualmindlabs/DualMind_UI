@@ -37,7 +37,7 @@ export function CodeStep({ destination, onVerify, onResend, onBack, backLabel }:
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(
-    `We sent a ${OTP_LENGTH}-digit code to ${destination}. It works for a few minutes.`,
+    `We sent a ${OTP_LENGTH}-digit code to ${destination}. Type it here, or open the link in the email. It works for a few minutes; check spam if it is not there.`,
   );
   const [pending, setPending] = useState(false);
   const cooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
