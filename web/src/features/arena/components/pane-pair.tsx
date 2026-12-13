@@ -76,7 +76,7 @@ export function PanePair({ a, b, label, writing, className }: PanePairProps) {
             aria-pressed={view === side.id}
             onClick={() => show(side.id)}
             className={cn(
-              'relative flex h-10 items-center justify-center gap-1.5 rounded-full text-ui-sm font-medium text-fg-soft transition-[background-color,color] duration-(--dur-fast) ease-out-expo',
+              'relative flex h-11 items-center justify-center gap-1.5 rounded-full text-ui-sm font-medium text-fg-soft transition-[background-color,color] duration-(--dur-fast) ease-out-expo',
               'aria-pressed:bg-surface-3 aria-pressed:text-fg aria-pressed:shadow-raise',
             )}
           >
@@ -101,7 +101,7 @@ export function PanePair({ a, b, label, writing, className }: PanePairProps) {
           aria-pressed={comparing}
           onClick={() => show('compare')}
           className={cn(
-            'flex h-10 items-center justify-center gap-1.5 rounded-full text-ui-sm font-medium text-fg-soft transition-[background-color,color] duration-(--dur-fast) ease-out-expo',
+            'flex h-11 items-center justify-center gap-1.5 rounded-full text-ui-sm font-medium text-fg-soft transition-[background-color,color] duration-(--dur-fast) ease-out-expo',
             'aria-pressed:bg-surface-3 aria-pressed:text-fg aria-pressed:shadow-raise',
           )}
         >
@@ -151,7 +151,7 @@ export function PanePair({ a, b, label, writing, className }: PanePairProps) {
                 type="button"
                 aria-expanded={open[slot.id]}
                 onClick={() => setOpen(current => ({ ...current, [slot.id]: !current[slot.id] }))}
-                className="mt-1 inline-flex h-10 items-center justify-center gap-1.5 self-center rounded-full border border-line px-4 text-ui-sm font-medium text-fg-soft hover:text-fg md:hidden"
+                className="mt-1 inline-flex h-11 items-center justify-center gap-1.5 self-center rounded-full border border-line px-4 text-ui-sm font-medium text-fg-soft hover:text-fg md:hidden"
               >
                 <ChevronDown
                   aria-hidden="true"
