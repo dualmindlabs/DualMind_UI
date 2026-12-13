@@ -1,7 +1,8 @@
 import { handleSignup } from './server/signup.js';
+import { handleLeads } from './server/leads.js';
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx = undefined) {
     const url = new URL(request.url);
 
     // Waitlist API: POST /api/signup saves an email in D1 (see server/signup.js). There is no
@@ -9,6 +10,10 @@ export default {
     // wrote raw IP addresses.
     if (url.pathname === '/api/signup') {
       return handleSignup(request, env);
+    }
+    // Lead capture (waitlist + enterprise), CORS for the marketing site: see server/leads.js.
+    if (url.pathname === '/api/leads' || url.pathname === '/api/leads/delete') {
+      return handleLeads(request, env, ctx);
     }
     if (url.pathname.startsWith('/api/')) {
       return new Response(JSON.stringify({ error: 'not_found' }), {
