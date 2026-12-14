@@ -37,7 +37,9 @@ test('password: empty email, then empty password, then a bad address, each puts 
   expect(state.tokenCalls).toBe(0);
 });
 
-test('password: a rate limit and a dropped connection get their own sentences', async ({ page }) => {
+test('password: a rate limit and a dropped connection get their own sentences', async ({
+  page,
+}) => {
   await mockAuth(page, { password: { status: 429, code: 'over_request_rate_limit' } });
   await page.goto('/login/');
   await email(page).fill('ada@example.com');
@@ -52,7 +54,9 @@ test('password: a rate limit and a dropped connection get their own sentences', 
   await email(offline).fill('ada@example.com');
   await password(offline).fill('Correct-Horse-9');
   await signIn(offline).click();
-  await expect(offline.getByRole('tabpanel').getByRole('alert')).toContainText('could not reach the sign-in service');
+  await expect(offline.getByRole('tabpanel').getByRole('alert')).toContainText(
+    'could not reach the sign-in service',
+  );
   await expect(signIn(offline)).toBeEnabled();
 });
 
@@ -73,7 +77,9 @@ test('email code: an empty or invalid address is refused, a rate limit locks the
 
   await email(page).fill('ada@example.com');
   await send.click();
-  await expect(page.getByRole('tabpanel').getByRole('alert')).toContainText('Too many emails were sent');
+  await expect(page.getByRole('tabpanel').getByRole('alert')).toContainText(
+    'Too many emails were sent',
+  );
   await expect(page.getByRole('button', { name: /Try again in \d+ s/ })).toBeDisabled();
 });
 

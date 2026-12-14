@@ -31,7 +31,10 @@ test('the tab is there, and the divider says email or phone', async ({ page }) =
   await expect(page.getByRole('tab', { name: 'Phone code' })).toBeVisible();
   await expect(page.getByText('or with your email or phone', { exact: true })).toBeVisible();
   // Password stays the default; the phone tab opens on a click.
-  await expect(page.getByRole('tab', { name: 'Password' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Password' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   const field = await openPhone(page);
   await expect(field).toBeVisible();
   await expect(field).toHaveAttribute('type', 'tel');
@@ -69,20 +72,28 @@ test('an empty number, a number without +, and a number outside +91 each get a p
 
   await field.fill('9876543210');
   await sendButton(page).click();
-  await expect(page.getByText('Start with the country code, for example +91 98765 43210.')).toBeVisible();
+  await expect(
+    page.getByText('Start with the country code, for example +91 98765 43210.'),
+  ).toBeVisible();
 
   await field.fill('+1 415 555 0100');
   await sendButton(page).click();
-  await expect(page.getByText('only available for numbers with the country code +91')).toBeVisible();
+  await expect(
+    page.getByText('only available for numbers with the country code +91'),
+  ).toBeVisible();
   await expect(field).toBeFocused();
 
   await field.fill('+91 12');
   await sendButton(page).click();
-  await expect(page.getByText('only available for numbers with the country code +91')).toBeVisible();
+  await expect(
+    page.getByText('only available for numbers with the country code +91'),
+  ).toBeVisible();
 
   // Typing clears the error; nothing was ever sent.
   await field.fill('+91 9');
-  await expect(page.getByText('only available for numbers with the country code +91')).toHaveCount(0);
+  await expect(page.getByText('only available for numbers with the country code +91')).toHaveCount(
+    0,
+  );
   expect(state.otpBodies).toEqual([]);
   await page.screenshot({ path: `${OUT}/phone-1-invalid.png` });
 });
@@ -106,7 +117,11 @@ test('a valid +91 number gets a code, and the right code signs in', async ({ pag
   await code.fill(GOOD_CODE);
   await page.waitForURL('**/models/');
   expect(state.verifyBodies).toHaveLength(1);
-  expect(state.verifyBodies[0]).toMatchObject({ phone: '+919876543210', token: GOOD_CODE, type: 'sms' });
+  expect(state.verifyBodies[0]).toMatchObject({
+    phone: '+919876543210',
+    token: GOOD_CODE,
+    type: 'sms',
+  });
 });
 
 test('a wrong code says so, clears the boxes and puts the cursor back', async ({ page }) => {
@@ -197,7 +212,9 @@ for (const theme of ['dark', 'light'] as const) {
       const field = await openPhone(page);
       await field.fill('+1');
       await sendButton(page).click();
-      await expect(page.getByText('only available for numbers with the country code +91')).toBeVisible();
+      await expect(
+        page.getByText('only available for numbers with the country code +91'),
+      ).toBeVisible();
       await settle(page, 400);
       for (const step of ['form', 'code'] as const) {
         if (step === 'code') {
