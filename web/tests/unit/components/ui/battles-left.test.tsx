@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { BattlesLeft, nextResetTime } from '@/components/ui/battles-left';
+import { BattlesLeft } from '@/components/ui/battles-left';
 
 describe('BattlesLeft', () => {
   it('is a polite live region, so a change after a battle is announced', () => {
@@ -17,22 +17,10 @@ describe('BattlesLeft', () => {
     expect(screen.getByTestId('battles-left')).toHaveTextContent('3 of 3 battles left today');
   });
 
-  it("says when today ends: the next 00:00 UTC, in the visitor's clock", async () => {
-    render(<BattlesLeft remaining={1} limit={3} now={new Date('2026-11-26T10:00:00Z')} />);
-    const expected = new Intl.DateTimeFormat(undefined, {
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(Date.UTC(2026, 10, 27));
-    expect(await screen.findByTestId('battles-reset')).toHaveTextContent(`resets at ${expected}`);
-  });
-
-  it('works out 00:00 UTC and 05:30 in India', () => {
-    expect(nextResetTime(new Date('2026-11-26T23:59:00Z'), 'en-GB')).toMatch(/^\d{2}:\d{2}$/);
-    const inIndia = new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Asia/Kolkata',
-    }).format(Date.UTC(2026, 10, 27));
-    expect(inIndia).toBe('05:30');
+  it('says a battle comes back 24 hours after use, and names no clock time', () => {
+    render(<BattlesLeft remaining={1} limit={3} />);
+    const note = screen.getByTestId('battles-reset');
+    expect(note).toHaveTextContent('each comes back 24 hours after you use it');
+    expect(note).not.toHaveTextContent(/\d{1,2}:\d{2}/);
   });
 });

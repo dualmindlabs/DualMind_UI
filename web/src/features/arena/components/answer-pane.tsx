@@ -19,6 +19,12 @@ export interface AnswerPaneProps {
   dimmed?: boolean;
   /** The mark's words; "Your pick" unless a share page says otherwise. */
   pickLabel?: string;
+  /**
+   * The number of the prompt this answer belongs to. A thread shows many "Answer A" regions; this
+   * adds "(prompt 2)" to the region's name (after the existing words, so "Answer A" still leads),
+   * which keeps the landmark names unique for screen readers.
+   */
+  promptNumber?: number;
   /** True while the text is still arriving. */
   streaming?: boolean;
   /** The model is working: a light runs under the header (a state, not decoration). */
@@ -45,6 +51,7 @@ export function AnswerPane({
   chosen = false,
   dimmed = false,
   pickLabel,
+  promptNumber,
   streaming = false,
   generating = false,
   revealing = false,
@@ -53,6 +60,7 @@ export function AnswerPane({
   className,
 }: AnswerPaneProps) {
   const headingId = useId();
+  const promptNoteId = useId();
 
   const surface = side === 'a' ? 'surface-a' : side === 'b' ? 'surface-b' : 'surface-duel';
   const glow = side === 'a' ? 'glow-a' : 'glow-b';
@@ -61,7 +69,7 @@ export function AnswerPane({
 
   return (
     <section
-      aria-labelledby={headingId}
+      aria-labelledby={promptNumber === undefined ? headingId : `${headingId} ${promptNoteId}`}
       aria-busy={generating || undefined}
       data-side={side}
       data-chosen={chosen ? '' : undefined}
@@ -83,6 +91,11 @@ export function AnswerPane({
           : undefined
       }
     >
+      {promptNumber === undefined ? null : (
+        <span id={promptNoteId} className="sr-only">
+          (prompt {promptNumber})
+        </span>
+      )}
       {letter ? (
         <span
           aria-hidden="true"

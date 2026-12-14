@@ -76,7 +76,7 @@ function rebuttalFor(turn: LiveTurn, side: PaneProps['side']) {
   return <RebuttalNote rebuttal={rebuttal} critic={critic} />;
 }
 
-function LivePane({ turn, side, answer }: PaneProps) {
+function LivePane({ turn, side, answer, number }: PaneProps & { number: number }) {
   const reduce = useShouldReduceMotion();
   const revealing = turn.phase === 'answering' && turn.mode !== 'direct' && !reduce;
   const text = useRevealText(answer?.text ?? '', turn.answeredAt, revealing);
@@ -96,6 +96,7 @@ function LivePane({ turn, side, answer }: PaneProps) {
   return (
     <AnswerPane
       side={side}
+      promptNumber={number}
       text={text}
       modelLabel={shown ? modelLabel(answer) : null}
       {...(turn.unrated === null ? { hiddenNote: 'Hidden until you vote' } : {})}
@@ -170,7 +171,7 @@ export function LiveTurnView({
         </p>
       ) : null}
       {noAnswers ? null : turn.mode === 'direct' ? (
-        <LivePane turn={turn} side="solo" answer={turn.a} />
+        <LivePane turn={turn} side="solo" answer={turn.a} number={number} />
       ) : (
         <PanePair
           label={`Answers to prompt ${number}`}
@@ -178,8 +179,8 @@ export function LiveTurnView({
             a: turn.phase === 'submitting' || turn.phase === 'answering',
             b: turn.phase === 'submitting' || turn.phase === 'answering',
           }}
-          a={<LivePane turn={turn} side="a" answer={turn.a} />}
-          b={<LivePane turn={turn} side="b" answer={turn.b} />}
+          a={<LivePane turn={turn} side="a" answer={turn.a} number={number} />}
+          b={<LivePane turn={turn} side="b" answer={turn.b} number={number} />}
         />
       )}
       {turn.phase === 'answering' && turn.mode !== 'direct' ? (

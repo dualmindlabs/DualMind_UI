@@ -75,13 +75,49 @@ function AnswerCode({ node: _node, className, children, ...props }: CodeProps) {
   return <code className={className}>{children}</code>;
 }
 
-function AnswerTable({ node: _node, children, ...props }: ComponentProps<'table'> & ExtraProps) {
+interface HastNode {
+  type?: string;
+  tagName?: string;
+  value?: string;
+  children?: HastNode[];
+}
+
+function hastText(node: HastNode): string {
+  if (node.type === 'text') return node.value ?? '';
+  return (node.children ?? []).map(hastText).join('');
+}
+
+function firstTag(node: HastNode, tag: string): HastNode | null {
+  for (const child of node.children ?? []) {
+    if (child.tagName === tag) return child;
+    const inner = firstTag(child, tag);
+    if (inner) return inner;
+  }
+  return null;
+}
+
+/**
+ * The region's name: "Table: Input, Calls made, Result". A thread has several tables and a page
+ * must not repeat a landmark name, so the first header row tells them apart. Plain "Table" when
+ * the table has no header cells.
+ */
+export function tableLabel(node: unknown): string {
+  const head = node ? firstTag(node, 'tr') : null;
+  const cells = (head?.children ?? [])
+    .filter(cell => cell.tagName === 'th' || cell.tagName === 'td')
+    .map(cell => hastText(cell).trim())
+    .filter(Boolean);
+  const names = cells.join(', ');
+  return names ? `Table: ${names.length > 80 ? `${names.slice(0, 79)}…` : names}` : 'Table';
+}
+
+function AnswerTable({ node, children, ...props }: ComponentProps<'table'> & ExtraProps) {
   return (
     // A wide table scrolls inside the pane; the region is focusable so keyboards can scroll it.
     <div
       data-answer-block=""
       role="region"
-      aria-label="Table"
+      aria-label={tableLabel(node)}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       className="overflow-x-auto rounded-md border border-line"

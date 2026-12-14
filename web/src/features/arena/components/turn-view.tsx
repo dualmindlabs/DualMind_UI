@@ -67,6 +67,7 @@ export function TurnView({ turn, names, audience = 'owner' }: TurnViewProps) {
           side="solo"
           text={turn.a.text}
           modelLabel={label(turn.a, names)}
+          promptNumber={turn.number}
           footer={metrics(turn.a)}
         />
       ) : (
@@ -75,6 +76,7 @@ export function TurnView({ turn, names, audience = 'owner' }: TurnViewProps) {
           a={
             <AnswerPane
               side="a"
+              promptNumber={turn.number}
               text={turn.a.text}
               modelLabel={turn.revealed ? label(turn.a, names) : null}
               hiddenNote={hiddenNote}
@@ -86,6 +88,7 @@ export function TurnView({ turn, names, audience = 'owner' }: TurnViewProps) {
           b={
             <AnswerPane
               side="b"
+              promptNumber={turn.number}
               text={turn.b.text}
               modelLabel={turn.revealed ? label(turn.b, names) : null}
               hiddenNote={hiddenNote}

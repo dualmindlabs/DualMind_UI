@@ -302,7 +302,7 @@ export function DevelopersPage() {
             </DocSection>
 
             <DocSection id="rate-limits" number={5} title="Rate limits">
-              <ScrollTable label="Rate limits">
+              <ScrollTable label="Rate limits table">
                 <thead>
                   <tr>
                     <th scope="col">Group</th>
