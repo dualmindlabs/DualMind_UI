@@ -78,7 +78,8 @@ h1{margin:0;color:var(--fg);font-weight:600;letter-spacing:-.045em;line-height:1
 .lead{max-width:60ch;margin:20px 0 0;font-size:clamp(1.0625rem,1rem + .4vw,1.25rem);line-height:1.55;color:var(--fg-soft);text-wrap:pretty}
 .crumb{margin:0 0 20px;font-size:.875rem;color:var(--muted)}
 .crumb a{color:var(--fg-soft)}
-main{padding:clamp(2rem,5vw,3.5rem) 0 clamp(3rem,7vw,5rem)}
+main{padding:0 0 clamp(3rem,7vw,5rem)}
+main>.wrap{padding-top:clamp(2rem,5vw,3.5rem)}
 .grid{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
 .card{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,color-mix(in oklab,var(--fg) 4%,var(--surface)),var(--surface));box-shadow:var(--shadow);text-decoration:none;color:var(--fg-soft);transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .16s}
 .card:hover{border-color:var(--line-strong)}
@@ -133,8 +134,10 @@ function page(options: { title: string; description: string; canonical: string; 
 <nav aria-label="Main"><a href="/developers/">API reference</a><a href="/leaderboard/">Leaderboard</a><a href="/">Arena</a></nav>
 </div>
 </header>
+<main id="main">
 <section class="hero"><div class="wrap">${options.hero}</div></section>
-<main id="main"><div class="wrap">${options.body}</div></main>
+<div class="wrap">${options.body}</div>
+</main>
 <footer><div class="wrap"><span>Every error under <code>/api/v2</code> is <code>application/problem+json</code> (RFC 9457).</span><a href="/developers/#problems">API reference</a><a href="/llms.txt">llms.txt</a><span>Agents: send <code>Accept: text/markdown</code> for plain text.</span></div></footer>
 </body>
 </html>
