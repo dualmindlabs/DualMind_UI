@@ -88,7 +88,7 @@ test('a dropped connection is explained and does not hang the button', async ({ 
   await expect(run).toBeEnabled();
 });
 
-test('a 422 with a plain message and a 404 are each worded for a visitor', async ({ page }) => {
+test('a 404 and a 429 are each worded for a visitor', async ({ page }) => {
   await mockTurnstile(page);
   await mockLaunch(page, {
     guestQuota: quota(3),
