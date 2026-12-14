@@ -1,0 +1,70 @@
+name: Launch flags on
+
+# Runs the launch features with their flags ON, in a build that is never deployed: the guest
+# battle (try it without an account), the private arena, the free-limit pop-up and the quota
+# counter. The site is built with VITE_FEATURE_GUEST_BATTLE and VITE_FEATURE_PRIVATE_ARENA set,
+# served by the real Worker, and the backend's flags, Turnstile and sign-in are Playwright routes.
+# Artifact `launch-out`: screenshots (dark, light, phone) and the Playwright report.
+
+on:
+  pull_request:
+    paths:
+      - 'web/src/features/limit/**'
+      - 'web/src/features/private-arena/**'
+      - 'web/src/features/marketing/**'
+      - 'web/src/features/auth/**'
+      - 'web/src/hooks/use-features.ts'
+      - 'web/src/hooks/use-quota.ts'
+      - 'web/src/lib/api/**'
+      - 'web/tests/launch/**'
+      - 'web/playwright.launch.config.ts'
+      - '.github/workflows/launch.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: launch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  launch:
+    name: Flags-on pass
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the composed site with the launch flags on
+        env:
+          VITE_SUPABASE_URL: https://e2eproject.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-key-not-a-real-key
+          VITE_FEATURE_GUEST_BATTLE: '1'
+          VITE_FEATURE_PRIVATE_ARENA: '1'
+        run: node build.js
+      - name: Install Playwright Chromium
+        working-directory: web
+        run: |
+          for attempt in 1 2 3 4; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            sleep 20
+          done
+          exit 1
+      - name: Flags-on pass
+        working-directory: web
+        run: npx playwright test -c playwright.launch.config.ts
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: launch-out
+          path: web/launch-out/
+          retention-days: 7
