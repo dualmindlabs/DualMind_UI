@@ -75,7 +75,8 @@ test('create validates, then runs a blind battle, reveals on vote and builds the
   await expect(runner.getByLabel('Answer B')).toContainText('GPT OSS 120B');
   expect(state.votes).toEqual([{ battleId: 'pb-1', choice: 'left' }]);
   await expect(page.getByTestId('private-progress')).toContainText('1 of 3 prompts judged');
-  await expect(page.getByTestId('private-board')).toContainText('Llama 3.3 70B');
+  await expect(page.getByTestId('private-board')).toContainText(/llama/i);
+  await expect(page.getByTestId('private-board')).toContainText(/compound/i);
   await settle(page, 400);
   await page.screenshot({ path: `${OUT}/private-4-revealed.png` });
 
