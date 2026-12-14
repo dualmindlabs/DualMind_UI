@@ -47,7 +47,10 @@ test('create validates, then runs a blind battle, reveals on vote and builds the
 
   const form = page.getByTestId('private-create');
   await form.getByRole('button', { name: 'Create arena' }).click();
-  await expect(form.getByRole('alert').first()).toBeVisible();
+  await expect(form.locator('[data-slot="field-error"]').first()).toContainText(
+    'Give the arena a name.',
+  );
+  await expect(form.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
   expect(state.arenas).toHaveLength(0);
   await page.screenshot({ path: `${OUT}/private-2-validation.png` });
 
