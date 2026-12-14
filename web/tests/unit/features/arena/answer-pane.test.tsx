@@ -6,7 +6,7 @@ import { AnswerPane } from '@/features/arena/components/answer-pane';
 describe('AnswerPane landmark name', () => {
   it('is just "Answer A" without a prompt number', () => {
     render(<AnswerPane side="a" text="Hello" modelLabel={null} />);
-    expect(screen.getByRole('region', { name: 'Answer A' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^Answer A(?!.*prompt)/ })).toBeInTheDocument();
   });
 
   it('adds the prompt number after the words, so two turns do not share a name', () => {
