@@ -31,9 +31,7 @@ export interface LaunchOptions {
   guestQuota?: () => QuotaPart;
   privateQuota?: () => QuotaPart;
   /** How `POST /api/arena/guest-battle` answers. */
-  guestBattle?:
-    | 'ok'
-    | { status: number; code: string; retryAfterSeconds?: number };
+  guestBattle?: 'ok' | { status: number; code: string; retryAfterSeconds?: number };
   /** `private-arenas/{id}/battle` answers 429 once this many battles have run. */
   privateBattleLimit?: number;
   /** Which arenas exist at the start. */
@@ -104,7 +102,13 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
     return json(
       route,
       mode.status,
-      { type: 'about:blank', title: mode.code, status: mode.status, code: mode.code, message: mode.code },
+      {
+        type: 'about:blank',
+        title: mode.code,
+        status: mode.status,
+        code: mode.code,
+        message: mode.code,
+      },
       mode.retryAfterSeconds ? { 'retry-after': String(mode.retryAfterSeconds) } : {},
     );
   });
@@ -142,7 +146,13 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
         return json(
           route,
           429,
-          { type: 'about:blank', title: 'RATE_LIMITED', status: 429, code: 'RATE_LIMITED', message: 'Limit' },
+          {
+            type: 'about:blank',
+            title: 'RATE_LIMITED',
+            status: 429,
+            code: 'RATE_LIMITED',
+            message: 'Limit',
+          },
           { 'retry-after': '7200' },
         );
       }

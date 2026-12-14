@@ -102,7 +102,7 @@ function firstTag(node: HastNode, tag: string): HastNode | null {
  * the table has no header cells.
  */
 export function tableLabel(node: unknown): string {
-  const head = node ? firstTag(node as HastNode, 'tr') : null;
+  const head = node ? firstTag(node, 'tr') : null;
   const cells = (head?.children ?? [])
     .filter(cell => cell.tagName === 'th' || cell.tagName === 'td')
     .map(cell => hastText(cell).trim())

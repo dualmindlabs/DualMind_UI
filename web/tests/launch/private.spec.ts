@@ -55,7 +55,9 @@ test('create validates, then runs a blind battle, reveals on vote and builds the
   await page.screenshot({ path: `${OUT}/private-2-validation.png` });
 
   await form.getByLabel('Name').fill('Support replies');
-  await form.getByLabel('Prompts').fill('How do I reset my password?\nWhere is my invoice?\nCancel my plan');
+  await form
+    .getByLabel('Prompts')
+    .fill('How do I reset my password?\nWhere is my invoice?\nCancel my plan');
   await form.getByRole('button', { name: 'Create arena' }).click();
   const runner = page.getByTestId('private-runner');
   await expect(runner).toBeVisible();
@@ -116,7 +118,9 @@ test('three arenas is the cap: the form turns off and says why; delete asks firs
   await page.goto('/private/');
   await expect(page.getByRole('tablist', { name: 'Your private arenas' })).toBeVisible();
   await expect(page.getByTestId('private-create')).toContainText('You have 3 private arenas');
-  await expect(page.getByTestId('private-create').getByRole('button', { name: 'Create arena' })).toBeDisabled();
+  await expect(
+    page.getByTestId('private-create').getByRole('button', { name: 'Create arena' }),
+  ).toBeDisabled();
   // A finished arena says so and cannot start another battle.
   await expect(page.getByTestId('private-runner')).toContainText('Every prompt has been judged');
 
@@ -130,7 +134,9 @@ test('three arenas is the cap: the form turns off and says why; delete asks firs
   await page.getByRole('button', { name: 'Delete this arena' }).click();
   await expect(page.getByRole('tab', { name: 'Two' })).toHaveCount(0);
   expect(state.arenas.map(arena => arena.id)).toEqual(['a1', 'a3']);
-  await expect(page.getByTestId('private-create').getByRole('button', { name: 'Create arena' })).toBeEnabled();
+  await expect(
+    page.getByTestId('private-create').getByRole('button', { name: 'Create arena' }),
+  ).toBeEnabled();
 });
 
 for (const theme of ['dark', 'light'] as const) {

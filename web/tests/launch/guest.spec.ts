@@ -109,9 +109,9 @@ test('a failed check and an unavailable feature say so in words', async ({ page 
   await expect(section.getByTestId('guest-battle-status')).toContainText(
     'The check did not pass. Try again.',
   );
-  await expect(section.getByRole('textbox', { name: 'Your prompt for the free battle' })).toHaveValue(
-    'hello there',
-  );
+  await expect(
+    section.getByRole('textbox', { name: 'Your prompt for the free battle' }),
+  ).toHaveValue('hello there');
 });
 
 test('when the check script is blocked the form explains it instead of hanging', async ({
@@ -154,7 +154,9 @@ test('the daily limit: the used-up note, the waitlist and the pop-up with a clea
   await expect(dialog).toHaveCount(0);
   await expect(section.getByTestId('guest-waitlist')).toBeVisible();
   await expect(section.getByTestId('guest-battle-status')).toContainText('used up for today');
-  await expect(section.getByRole('textbox', { name: 'Your prompt for the free battle' })).toBeDisabled();
+  await expect(
+    section.getByRole('textbox', { name: 'Your prompt for the free battle' }),
+  ).toBeDisabled();
 
   // "See your options" opens it again, and Esc returns focus to it.
   const options = section.getByRole('button', { name: 'See your options' });
