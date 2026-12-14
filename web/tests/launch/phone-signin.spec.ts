@@ -197,7 +197,7 @@ for (const theme of ['dark', 'light'] as const) {
       const field = await openPhone(page);
       await field.fill('+1');
       await sendButton(page).click();
-      await expect(alert(page)).not.toBeEmpty();
+      await expect(page.getByText('only available for numbers with the country code +91')).toBeVisible();
       await settle(page, 400);
       for (const step of ['form', 'code'] as const) {
         if (step === 'code') {
