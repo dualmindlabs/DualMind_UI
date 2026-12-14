@@ -162,7 +162,8 @@ export function GuestBattle({
   };
 
   const signUp = () => {
-    if (phase.kind === 'done') savePromptDraft(phase.prompt);
+    // From the answers it is the prompt that was run; from the limit pop-up it is what was typed.
+    savePromptDraft(phase.kind === 'done' ? phase.prompt : trimmed);
     navigate(GUEST_SIGNUP_HREF);
   };
 
