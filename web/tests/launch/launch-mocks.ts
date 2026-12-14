@@ -177,7 +177,13 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
       return json(route, 200, {
         items: state.votes.length
           ? [
-              { model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', wins: 1, losses: 0, ties: 0, battles: 1 },
+              {
+                model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+                wins: 1,
+                losses: 0,
+                ties: 0,
+                battles: 1,
+              },
               { model: 'groq/compound-mini', wins: 0, losses: 1, ties: 0, battles: 1 },
             ]
           : [],
