@@ -2,7 +2,8 @@ name: Launch flags on
 
 # Runs the launch features with their flags ON, in a build that is never deployed: the guest
 # battle (try it without an account), the private arena, the free-limit pop-up and the quota
-# counter. The site is built with VITE_FEATURE_GUEST_BATTLE and VITE_FEATURE_PRIVATE_ARENA set,
+# counter, and the phone sign-in tab. The site is built with VITE_FEATURE_GUEST_BATTLE,
+# VITE_FEATURE_PRIVATE_ARENA and VITE_FEATURE_PHONE_SIGNIN set,
 # served by the real Worker, and the backend's flags, Turnstile and sign-in are Playwright routes.
 # Artifact `launch-out`: screenshots (dark, light, phone) and the Playwright report.
 
@@ -15,6 +16,8 @@ on:
       - 'web/src/features/auth/**'
       - 'web/src/hooks/use-features.ts'
       - 'web/src/hooks/use-quota.ts'
+      - 'web/src/config/features.ts'
+      - 'web/src/lib/supabase/**'
       - 'web/src/lib/api/**'
       - 'web/tests/launch/**'
       - 'web/playwright.launch.config.ts'
@@ -49,6 +52,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: e2e-anon-key-not-a-real-key
           VITE_FEATURE_GUEST_BATTLE: '1'
           VITE_FEATURE_PRIVATE_ARENA: '1'
+          VITE_FEATURE_PHONE_SIGNIN: '1'
         run: node build.js
       - name: Install Playwright Chromium
         working-directory: web
