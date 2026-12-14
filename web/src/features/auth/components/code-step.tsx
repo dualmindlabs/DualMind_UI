@@ -40,6 +40,7 @@ export function CodeStep({ destination, onVerify, onResend, onBack, backLabel }:
     `We sent a ${OTP_LENGTH}-digit code to ${destination}. Type it here, or open the link in the email. It works for a few minutes; check spam if it is not there.`,
   );
   const [pending, setPending] = useState(false);
+  const refocus = useRef(false);
   const cooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
   const startCooldown = cooldown.start;
 
@@ -47,6 +48,15 @@ export function CodeStep({ destination, onVerify, onResend, onBack, backLabel }:
     inputRef.current?.focus();
     startCooldown();
   }, [startCooldown]);
+
+  // The boxes are disabled while a code is checked, and a disabled input cannot take focus: after
+  // a refused code the cursor goes back once they are enabled again.
+  useEffect(() => {
+    if (!pending && refocus.current) {
+      refocus.current = false;
+      inputRef.current?.focus();
+    }
+  }, [pending]);
 
   const verify = async (value: string) => {
     const problem = validateOtp(value);
@@ -64,7 +74,7 @@ export function CodeStep({ destination, onVerify, onResend, onBack, backLabel }:
       setStatus(null);
       setFormError(failure);
       setCode('');
-      inputRef.current?.focus();
+      refocus.current = true;
     } else {
       setStatus('Signed in. Taking you to the Arena');
     }
