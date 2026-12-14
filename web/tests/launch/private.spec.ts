@@ -66,7 +66,6 @@ test('create validates, then runs a blind battle, reveals on vote and builds the
   await expect(runner.getByLabel('Answer B')).toBeVisible();
   // Blind: no model names before the vote.
   await expect(runner).not.toContainText('Llama 3.3 70B');
-  await expect(runner.getByTestId('battles-left')).toContainText('of 5 private battles left');
   await page.screenshot({ path: `${OUT}/private-3-voting.png` });
 
   await runner.getByRole('button', { name: 'A is better' }).click();
@@ -79,6 +78,7 @@ test('create validates, then runs a blind battle, reveals on vote and builds the
   await page.screenshot({ path: `${OUT}/private-4-revealed.png` });
 
   await expect(runner.getByRole('button', { name: 'Next prompt' })).toBeVisible();
+  await expect(runner.getByTestId('battles-left')).toContainText('of 5 private battles left');
 });
 
 test('the limit: a 429 on the battle opens the pop-up with a retry hint', async ({ page }) => {
