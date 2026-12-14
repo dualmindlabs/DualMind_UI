@@ -28,6 +28,18 @@ const CORPUS = [
 ].join('\n\n');
 
 describe('Markdown (model answers)', () => {
+  it('names each table region by its header row, so a thread has no repeated landmark', () => {
+    const { container } = render(
+      <Markdown>
+        {'| Input | Result |\n| --- | --- |\n| 1 | 1 |\n\ntext\n\n| Name | Year |\n| --- | --- |\n| A | 1999 |'}
+      </Markdown>,
+    );
+    const names = [...container.querySelectorAll('[role="region"]')].map(region =>
+      region.getAttribute('aria-label'),
+    );
+    expect(names).toEqual(['Table: Input, Result', 'Table: Name, Year']);
+  });
+
   it('renders no raw HTML, scripts, frames, forms, images or event handlers', () => {
     const { container } = render(<Markdown>{CORPUS}</Markdown>);
     expect(
