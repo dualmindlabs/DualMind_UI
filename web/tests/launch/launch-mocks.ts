@@ -159,7 +159,7 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
       return json(route, 200, {
         models: {
           left: { name: 'llama-3.3-70b', displayName: 'Llama 3.3 70B' },
-          right: { name: 'gpt-oss-120b', displayName: 'GPT-OSS 120B' },
+          right: { name: 'gpt-oss-120b', displayName: 'GPT OSS 120B' },
         },
       });
     }
@@ -168,7 +168,7 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
         items: state.votes.length
           ? [
               { model: 'Llama 3.3 70B', wins: 1, losses: 0, ties: 0, battles: 1 },
-              { model: 'GPT-OSS 120B', wins: 0, losses: 1, ties: 0, battles: 1 },
+              { model: 'GPT OSS 120B', wins: 0, losses: 1, ties: 0, battles: 1 },
             ]
           : [],
       });

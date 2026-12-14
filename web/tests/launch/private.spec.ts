@@ -32,8 +32,8 @@ test('says the feature is not open yet while the backend flag is off', async ({ 
 test('a signed-out visitor is sent to sign in and back here', async ({ page }) => {
   await mockLaunch(page);
   await page.goto('/private/');
-  const signIn = page.getByRole('link', { name: 'Sign in' }).last();
-  await expect(signIn).toBeVisible();
+  await page.waitForURL(/\/login\/?\?/);
+  expect(decodeURIComponent(new URL(page.url()).search)).toContain('/private/');
 });
 
 test('create validates, then runs a blind battle, reveals on vote and builds the board', async ({
@@ -70,7 +70,7 @@ test('create validates, then runs a blind battle, reveals on vote and builds the
 
   await runner.getByRole('button', { name: 'A is better' }).click();
   await expect(runner.getByLabel('Answer A')).toContainText('Llama 3.3 70B');
-  await expect(runner.getByLabel('Answer B')).toContainText('GPT-OSS 120B');
+  await expect(runner.getByLabel('Answer B')).toContainText('GPT OSS 120B');
   expect(state.votes).toEqual([{ battleId: 'pb-1', choice: 'left' }]);
   await expect(page.getByTestId('private-progress')).toContainText('1 of 3 prompts judged');
   await expect(page.getByTestId('private-board')).toContainText('Llama 3.3 70B');
