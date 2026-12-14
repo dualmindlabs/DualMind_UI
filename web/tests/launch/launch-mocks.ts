@@ -25,9 +25,7 @@ export interface QuotaPart {
 }
 
 export type GuestMode =
-  | 'ok'
-  | 'network'
-  | { status: number; code: string; retryAfterSeconds?: number };
+  'ok' | 'network' | { status: number; code: string; retryAfterSeconds?: number };
 
 export interface LaunchOptions {
   /** The backend's flags and site key for `GET /api/config/public`. */
@@ -98,10 +96,10 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
     options.quotaStatus
       ? json(route, options.quotaStatus, { code: 'INTERNAL_ERROR', message: 'Boom' })
       : json(route, 200, {
-      signedIn: false,
-      ...(options.guestQuota ? { guest: options.guestQuota() } : {}),
-      ...(options.privateQuota ? { privateArena: options.privateQuota() } : {}),
-    }),
+          signedIn: false,
+          ...(options.guestQuota ? { guest: options.guestQuota() } : {}),
+          ...(options.privateQuota ? { privateArena: options.privateQuota() } : {}),
+        }),
   );
   await page.route('**/api/arena/guest-battle', async route => {
     state.requests.push('POST /api/arena/guest-battle');

@@ -92,7 +92,8 @@ test('a 404 and a 429 are each worded for a visitor', async ({ page }) => {
   await mockTurnstile(page);
   await mockLaunch(page, {
     guestQuota: quota(3),
-    guestBattle: call => (call === 1 ? { status: 404, code: 'NOT_FOUND' } : { status: 429, code: 'RATE_LIMITED' }),
+    guestBattle: call =>
+      call === 1 ? { status: 404, code: 'NOT_FOUND' } : { status: 429, code: 'RATE_LIMITED' },
   });
   const section = await openTry(page);
   await ask(page, 'anything at all');
