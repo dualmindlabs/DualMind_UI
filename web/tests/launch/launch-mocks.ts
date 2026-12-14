@@ -24,6 +24,9 @@ export interface QuotaPart {
   remaining: number;
 }
 
+export type GuestMode =
+  'ok' | 'network' | { status: number; code: string; retryAfterSeconds?: number };
+
 export interface LaunchOptions {
   /** The backend's flags and site key for `GET /api/config/public`. */
   config?: { guestBattle: boolean; privateArena: boolean; turnstileSiteKey: string | null };
@@ -31,7 +34,9 @@ export interface LaunchOptions {
   guestQuota?: () => QuotaPart;
   privateQuota?: () => QuotaPart;
   /** How `POST /api/arena/guest-battle` answers. */
-  guestBattle?: 'ok' | { status: number; code: string; retryAfterSeconds?: number };
+  guestBattle?: GuestMode | ((call: number) => GuestMode);
+  /** `GET /api/arena/quota` answers this status instead of the counters (the counter is only a display aid). */
+  quotaStatus?: number;
   /** `private-arenas/{id}/battle` answers 429 once this many battles have run. */
   privateBattleLimit?: number;
   /** Which arenas exist at the start. */
@@ -51,10 +56,14 @@ window.turnstile = {
   render(el, opts) {
     el.setAttribute('data-stub', 'turnstile');
     el.textContent = 'Check passed (test stand-in)';
+    window.__turnstileCallback = opts.callback;
     setTimeout(() => opts.callback('test-token'), 30);
     return 'w1';
   },
-  reset() {},
+  reset() {
+    // Like the real widget: a fresh token a moment after a reset.
+    setTimeout(() => window.__turnstileCallback && window.__turnstileCallback('test-token-again'), 30);
+  },
   remove() {}
 };`;
 
@@ -79,20 +88,26 @@ export async function mockLaunch(page: Page, options: LaunchOptions = {}): Promi
     turnstileSiteKey: '1x00000000000000000000AA',
   };
   let privateBattles = 0;
+  let guestCalls = 0;
   let nextId = 1;
 
   await page.route('**/api/config/public', route => json(route, 200, config));
   await page.route('**/api/arena/quota', route =>
-    json(route, 200, {
-      signedIn: false,
-      ...(options.guestQuota ? { guest: options.guestQuota() } : {}),
-      ...(options.privateQuota ? { privateArena: options.privateQuota() } : {}),
-    }),
+    options.quotaStatus
+      ? json(route, options.quotaStatus, { code: 'INTERNAL_ERROR', message: 'Boom' })
+      : json(route, 200, {
+          signedIn: false,
+          ...(options.guestQuota ? { guest: options.guestQuota() } : {}),
+          ...(options.privateQuota ? { privateArena: options.privateQuota() } : {}),
+        }),
   );
   await page.route('**/api/arena/guest-battle', async route => {
     state.requests.push('POST /api/arena/guest-battle');
     state.guestBodies.push(route.request().postDataJSON() as Record<string, unknown>);
-    const mode = options.guestBattle ?? 'ok';
+    guestCalls += 1;
+    const chosen = options.guestBattle ?? 'ok';
+    const mode = typeof chosen === 'function' ? chosen(guestCalls) : chosen;
+    if (mode === 'network') return route.abort('failed');
     if (mode === 'ok') {
       return json(route, 200, {
         agent1: { text: ANSWER_LEFT, model: 'secret/model-one' },
