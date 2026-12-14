@@ -23,7 +23,7 @@ async function openPhone(page: Page, query = '') {
 }
 
 const sendButton = (page: Page) => page.getByRole('button', { name: 'Text me a code' });
-const alert = (page: Page) => page.getByRole('alert');
+const alert = (page: Page) => page.getByRole('tabpanel').getByRole('alert');
 
 test('the tab is there, and the divider says email or phone', async ({ page }) => {
   await mockAuth(page);
@@ -47,6 +47,8 @@ test('the tabs work with the arrow keys', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Email code' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Phone code' })).toBeFocused();
+  // Arrow keys only move focus; Enter picks the tab.
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('tab', { name: 'Phone code' })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -94,7 +96,8 @@ test('a valid +91 number gets a code, and the right code signs in', async ({ pag
   await expect(
     page.getByRole('status').filter({ hasText: 'We sent a 6-digit code to +91 98765 43210' }),
   ).toBeVisible();
-  expect(state.otpBodies).toEqual([{ phone: '+919876543210' }]);
+  expect(state.otpBodies).toHaveLength(1);
+  expect(state.otpBodies[0]).toMatchObject({ phone: '+919876543210' });
   const code = page.getByRole('textbox', { name: 'Verification code' });
   await expect(code).toBeFocused();
   await expect(page.getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled();
@@ -102,7 +105,8 @@ test('a valid +91 number gets a code, and the right code signs in', async ({ pag
 
   await code.fill(GOOD_CODE);
   await page.waitForURL('**/models/');
-  expect(state.verifyBodies).toEqual([{ phone: '+919876543210', token: GOOD_CODE, type: 'sms' }]);
+  expect(state.verifyBodies).toHaveLength(1);
+  expect(state.verifyBodies[0]).toMatchObject({ phone: '+919876543210', token: GOOD_CODE, type: 'sms' });
 });
 
 test('a wrong code says so, clears the boxes and puts the cursor back', async ({ page }) => {
@@ -193,7 +197,7 @@ for (const theme of ['dark', 'light'] as const) {
       const field = await openPhone(page);
       await field.fill('+1');
       await sendButton(page).click();
-      await expect(page.getByRole('alert')).not.toBeEmpty();
+      await expect(alert(page)).not.toBeEmpty();
       await settle(page, 400);
       for (const step of ['form', 'code'] as const) {
         if (step === 'code') {

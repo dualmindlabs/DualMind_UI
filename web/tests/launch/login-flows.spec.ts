@@ -43,7 +43,7 @@ test('password: a rate limit and a dropped connection get their own sentences', 
   await email(page).fill('ada@example.com');
   await password(page).fill('Correct-Horse-9');
   await signIn(page).click();
-  await expect(page.getByRole('alert')).toContainText('Too many attempts');
+  await expect(page.getByRole('tabpanel').getByRole('alert')).toContainText('Too many attempts');
   await expect(page).toHaveURL(/\/login\/$/);
 
   const offline = await page.context().newPage();
@@ -52,7 +52,7 @@ test('password: a rate limit and a dropped connection get their own sentences', 
   await email(offline).fill('ada@example.com');
   await password(offline).fill('Correct-Horse-9');
   await signIn(offline).click();
-  await expect(offline.getByRole('alert')).toContainText('could not reach the sign-in service');
+  await expect(offline.getByRole('tabpanel').getByRole('alert')).toContainText('could not reach the sign-in service');
   await expect(signIn(offline)).toBeEnabled();
 });
 
@@ -73,7 +73,7 @@ test('email code: an empty or invalid address is refused, a rate limit locks the
 
   await email(page).fill('ada@example.com');
   await send.click();
-  await expect(page.getByRole('alert')).toContainText('Too many emails were sent');
+  await expect(page.getByRole('tabpanel').getByRole('alert')).toContainText('Too many emails were sent');
   await expect(page.getByRole('button', { name: /Try again in \d+ s/ })).toBeDisabled();
 });
 
@@ -87,7 +87,7 @@ test('email code: a wrong code is refused, then the right one signs in and lands
   await page.getByRole('button', { name: 'Email me a code' }).click();
   const code = page.getByRole('textbox', { name: 'Verification code' });
   await code.fill('654321');
-  await expect(page.getByRole('alert')).toContainText('expired');
+  await expect(page.getByRole('tabpanel').getByRole('alert')).toContainText('expired');
   await expect(code).toBeFocused();
   await code.fill(GOOD_CODE);
   await page.waitForURL('**/leaderboard/');
