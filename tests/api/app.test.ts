@@ -25,8 +25,17 @@ describe('mounting', () => {
     expect(await response.json()).toMatchObject({ status: 'ok', apiVersion: '2.0.0' });
   });
 
-  it('still redirects to the waitlist without the preview cookie', async () => {
+  it('serves /api/v2/health without the preview cookie now that the Arena is open', async () => {
     const response = await SELF.fetch(`${PROD}/api/v2/health`, { redirect: 'manual' });
+    expect(response.status).toBe(200);
+  });
+
+  it('redirects to the waitlist without the preview cookie when FORCE_WAITLIST="true"', async () => {
+    const response = await worker.fetch(
+      new Request(`${PROD}/api/v2/health`),
+      { ...env, FORCE_WAITLIST: 'true' },
+      undefined,
+    );
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toContain('early.dualmindlab.tech');
   });
