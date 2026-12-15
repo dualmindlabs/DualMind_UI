@@ -26,7 +26,7 @@ import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Miniflare, Response as MfResponse } from 'miniflare';
+import { Miniflare, Response as MfResponse, convertV4MiniflareOptions } from 'miniflare';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(root, 'dist');
@@ -112,24 +112,22 @@ export async function startInstance({ port, turnstile }) {
     return new MfResponse(`e2e harness: outbound fetch to ${request.url} is not allowed`, { status: 502 });
   }
 
-  // Miniflare 5 takes its Workers as an array.
-  const mf = new Miniflare({
-    workers: [
-      {
-        modulesRoot: root,
-        modules: ['worker.js', 'server/signup.js', 'server/leads.js'].map(p => ({ type: 'ESModule', path: path.join(root, p) })),
-        compatibilityDate: '2024-12-01',
-        d1Databases: { DB: `e2e-${port}` },
-        serviceBindings: { ASSETS: serveAsset },
-        outboundService: outbound,
-        bindings: {
-          LEAD_WEBHOOK_URL: WEBHOOK_URL,
-          LEAD_WEBHOOK_TOKEN: WEBHOOK_TOKEN,
-          ...(turnstile ? { TURNSTILE_SECRET } : {}),
-        },
+  // Miniflare 5 has its own options schema; convertV4MiniflareOptions maps the familiar ones.
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      modulesRoot: root,
+      modules: ['worker.js', 'server/signup.js', 'server/leads.js'].map(p => ({ type: 'ESModule', path: path.join(root, p) })),
+      compatibilityDate: '2024-12-01',
+      d1Databases: { DB: `e2e-${port}` },
+      serviceBindings: { ASSETS: serveAsset },
+      outboundService: outbound,
+      bindings: {
+        LEAD_WEBHOOK_URL: WEBHOOK_URL,
+        LEAD_WEBHOOK_TOKEN: WEBHOOK_TOKEN,
+        ...(turnstile ? { TURNSTILE_SECRET } : {}),
       },
-    ],
-  });
+    }),
+  );
   await mf.ready;
   const db = await mf.getD1Database('DB');
   await applyMigrations(db);
