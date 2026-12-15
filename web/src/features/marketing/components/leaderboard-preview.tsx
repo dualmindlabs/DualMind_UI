@@ -52,8 +52,8 @@ export function LeaderboardPreview({ stats }: { stats: LiveStatsState }) {
         >
           {leader ? (
             <>
-              <LeaderCard model={leader} />
-              <div className="surface-duel flex flex-col px-4 sm:px-6">
+              <LeaderCard key="leader" model={leader} />
+              <div key="rows" className="surface-duel flex flex-col px-4 sm:px-6">
                 <h3 className="sr-only">Ranks 2 to {rest.length + 1}</h3>
                 <ol className="flex flex-1 flex-col">
                   {rest.map(model => (
@@ -83,8 +83,21 @@ export function LeaderboardPreview({ stats }: { stats: LiveStatsState }) {
           ) : (
             <>
               {/* As tall as the loaded leader card (448 px) and the four rows (359 px) on a phone, so the numbers arriving move nothing. */}
-              <div className="surface-duel min-h-[28rem] animate-pulse" />
-              <div className="surface-duel min-h-[22.5rem] animate-pulse" />
+              {/* The pulse is an overlay, never an animation on the card itself, and the cards are keyed:
+                  an animated card that React turns into the loaded card is reported by Chrome as one
+                  shift of 0.48 (see tests/e2e/landing-cls.spec.ts). */}
+              <div key="skeleton-leader" className="surface-duel relative min-h-[28rem]">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 animate-pulse rounded-[inherit] bg-fg/5"
+                />
+              </div>
+              <div key="skeleton-rows" className="surface-duel relative min-h-[22.5rem]">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 animate-pulse rounded-[inherit] bg-fg/5"
+                />
+              </div>
             </>
           )}
         </div>
