@@ -7,6 +7,9 @@
  * - `VITE_FEATURE_GUEST_BATTLE`: "try one battle without an account" on the landing page. Also
  *   needs the backend's `guestBattle` flag and Turnstile site key (`GET /api/config/public`).
  * - `VITE_FEATURE_PRIVATE_ARENA`: the `/private/` page. Also needs the backend's `privateArena`.
+ * - `VITE_FEATURE_ACCOUNT_DELETION`: a real "Delete my account" button in Settings. Also needs the
+ *   backend's `Features:AccountDeletion` (and migration 0011); without it the API answers 404 and
+ *   the button says to email us.
  * - `VITE_ANALYTICS_TOKEN`: the Cloudflare Web Analytics site token. Unset means no analytics at
  *   all; set, the beacon still loads only after the visitor agrees (src/lib/analytics).
  *
@@ -17,6 +20,7 @@ export interface FeatureFlags {
   phoneSignIn: boolean;
   guestBattle: boolean;
   privateArena: boolean;
+  accountDeletion: boolean;
 }
 
 export interface FeatureConfig {
@@ -46,6 +50,7 @@ export function parseFeatures(env: EnvSource): FeatureConfig {
       phoneSignIn: isOn(env, 'VITE_FEATURE_PHONE_SIGNIN'),
       guestBattle: isOn(env, 'VITE_FEATURE_GUEST_BATTLE'),
       privateArena: isOn(env, 'VITE_FEATURE_PRIVATE_ARENA'),
+      accountDeletion: isOn(env, 'VITE_FEATURE_ACCOUNT_DELETION'),
     },
     analyticsToken: typeof token === 'string' && TOKEN_RE.test(token.trim()) ? token.trim() : null,
   };

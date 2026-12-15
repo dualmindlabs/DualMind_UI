@@ -16,8 +16,10 @@ import { useState } from 'react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { buildFlags } from '@/config/features';
 import { useApiClient } from '@/hooks/use-api-client';
-import { threadsQuery } from '@/lib/api';
+import { useAuth } from '@/hooks/use-auth';
+import { getUserMessage, threadsQuery } from '@/lib/api';
 import { cn } from '@/lib/utils/cn';
 
 import { type ExportState, useExport } from '../hooks/use-export';
@@ -297,6 +299,60 @@ function ExportCard({ account }: { account: ExportAccount }) {
   );
 }
 
+const DELETE_WORD = 'DELETE';
+
+/** The real button, only when the build flag is on. A 404 (backend flag off) falls back to email. */
+function DeleteAccountAction() {
+  const api = useApiClient();
+  const { signOut } = useAuth();
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ready = typed.trim() === DELETE_WORD && !busy;
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteAccount();
+      await signOut();
+    } catch (cause) {
+      setError(`${getUserMessage(cause)} If it keeps failing, email privacy@dualmindlab.tech.`);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-3" data-testid="delete-account-action">
+      <label className="grid gap-1.5 text-ui-sm text-fg-soft">
+        Type {DELETE_WORD} to confirm. This cannot be undone.
+        <input
+          value={typed}
+          onChange={event => setTyped(event.target.value)}
+          autoComplete="off"
+          className="h-9 rounded-md border border-bad/45 bg-surface px-3 text-ui text-fg"
+        />
+      </label>
+      {error ? (
+        <p role="alert" className="text-ui-sm text-bad">
+          {error}
+        </p>
+      ) : null}
+      <div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-bad"
+          disabled={!ready}
+          onClick={() => void remove()}
+        >
+          {busy ? 'Deleting...' : 'Delete my account'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function DeleteAccountCard({ email }: { email: string | null }) {
   const subject = 'Delete my DualMind Arena account';
   const body = [
@@ -312,7 +368,7 @@ function DeleteAccountCard({ email }: { email: string | null }) {
       testId="delete-account-card"
       description={
         <p>
-          There is no delete button yet. Email us from{' '}
+          {buildFlags.accountDeletion ? 'Delete it here, or email us from' : 'There is no delete button yet. Email us from'}{' '}
           {email ? <span className="font-medium text-fg">{email}</span> : 'your sign-in address'}{' '}
           and we delete your account and your conversations, then confirm by email. Export first if
           you want a copy.
@@ -338,7 +394,9 @@ function DeleteAccountCard({ email }: { email: string | null }) {
           </a>
         </>
       }
-    />
+    >
+      {buildFlags.accountDeletion ? <DeleteAccountAction /> : null}
+    </SettingsCard>
   );
 }
 
