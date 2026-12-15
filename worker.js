@@ -1,16 +1,15 @@
 // ---------------------------------------------------------------------------
-// The pre-launch waitlist gate, switched OFF on 2026-12-15: the Arena is open to everyone.
+// Pre-launch: every Arena visitor goes to the waitlist (the owner wants the Arena locked).
 //
-// The gate code stays so it can be switched back on quickly. While it is on (FORCE_WAITLIST
-// true), EVERY request to this worker (all paths, including /, /leaderboard/ and /api/*, and all
+// While the gate is on (FORCE_WAITLIST true, the default), EVERY request to this worker (all paths, including /, /leaderboard/ and /api/*, and all
 // methods) gets a temporary 302 redirect to https://early.dualmindlab.tech/?ref=arena. The query
 // string is kept, `preview` is dropped, and `ref=arena` is added unless the link already has a
 // `ref`. It is a 302, not a 301, so browsers and search engines don't remember it.
 //
-// ROLLBACK: either set the FORCE_WAITLIST constant below back to true and merge to master
+// TO OPEN THE ARENA: either set the FORCE_WAITLIST constant below to false and merge to master
 // (Workers Builds deploys it), or, without a code change, set the Worker variable
-// FORCE_WAITLIST="true" in the Cloudflare dashboard (the variable overrides the constant;
-// "false" or "0" switches the gate off again).
+// FORCE_WAITLIST="false" in the Cloudflare dashboard (the variable overrides the constant;
+// "true" switches the gate back on).
 //
 // wrangler.jsonc sets `assets.run_worker_first: true` so requests for real files such as
 // / and /leaderboard/ reach this code; serveArena() serves the static files itself.
@@ -68,7 +67,7 @@ import {
 } from './server/share.js';
 import { loadWebManifest } from './server/web-manifest.js';
 
-const FORCE_WAITLIST = false;
+const FORCE_WAITLIST = true;
 const WAITLIST_URL = 'https://early.dualmindlab.tech/';
 const PREVIEW_CODE = 'dualmind-preview';
 const PREVIEW_COOKIE = 'dm_preview';

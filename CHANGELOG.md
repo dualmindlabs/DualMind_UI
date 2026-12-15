@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-- The Arena is open: `FORCE_WAITLIST` in `worker.js` is now `false`, so `arena.dualmindlab.tech` serves everyone instead of redirecting to the waitlist. The gate and the `?preview=` cookie stay for rollback: set the constant back to `true`, or set the Worker variable `FORCE_WAITLIST="true"` (the variable now overrides the constant either way, see `server/gate.js`).
+- The Arena stays closed: an attempt to open it on 2026-12-15 was reverted the same day. `FORCE_WAITLIST` is `true` in `worker.js`; the `FORCE_WAITLIST` Worker variable now overrides the constant in both directions (`server/gate.js`), so the Arena can be opened or closed without a code change.
 
 ### Public "try it" without an account (flag off by default)
 

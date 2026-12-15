@@ -22,7 +22,7 @@ Non-goals: an interactive "try it" console; API keys or a developer portal; docs
 | `/llms.txt` | index of the above for LLM tools, in the llms.txt convention |
 | `/problems/` and `/problems/<slug>` | the problem type pages the `type` URLs point to |
 
-They sat behind the pre-launch gate until `FORCE_WAITLIST` was turned off on 2026-12-15.
+All of them sit behind the pre-launch gate until `FORCE_WAITLIST` is turned off (preview cookie works).
 
 ## 4. Decision: where the human docs live
 
