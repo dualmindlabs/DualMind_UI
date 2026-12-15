@@ -368,7 +368,9 @@ function DeleteAccountCard({ email }: { email: string | null }) {
       testId="delete-account-card"
       description={
         <p>
-          {buildFlags.accountDeletion ? 'Delete it here, or email us from' : 'There is no delete button yet. Email us from'}{' '}
+          {buildFlags.accountDeletion
+            ? 'Delete it here, or email us from'
+            : 'There is no delete button yet. Email us from'}{' '}
           {email ? <span className="font-medium text-fg">{email}</span> : 'your sign-in address'}{' '}
           and we delete your account and your conversations, then confirm by email. Export first if
           you want a copy.

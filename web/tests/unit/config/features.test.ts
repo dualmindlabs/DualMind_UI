@@ -5,11 +5,21 @@ import { buildFlags, parseFeatures } from '@/config/features';
 describe('parseFeatures', () => {
   it('has every flag off, and no analytics, unless a variable is set', () => {
     expect(parseFeatures({})).toEqual({
-      flags: { phoneSignIn: false, guestBattle: false, privateArena: false, accountDeletion: false },
+      flags: {
+        phoneSignIn: false,
+        guestBattle: false,
+        privateArena: false,
+        accountDeletion: false,
+      },
       analyticsToken: null,
     });
     // The test build sets none of them either.
-    expect(buildFlags).toEqual({ phoneSignIn: false, guestBattle: false, privateArena: false, accountDeletion: false });
+    expect(buildFlags).toEqual({
+      phoneSignIn: false,
+      guestBattle: false,
+      privateArena: false,
+      accountDeletion: false,
+    });
   });
 
   it('reads a flag only when it is clearly on, so a typo never opens a feature', () => {
