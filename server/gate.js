@@ -24,11 +24,12 @@ export function isGatePassthrough(method, pathname) {
 }
 
 /**
- * The gate is on unless the FORCE_WAITLIST variable says "false" (or "0"). The default stays on,
- * so a deploy without the variable keeps today's behaviour.
+ * Whether the gate is on. The FORCE_WAITLIST Worker variable ("true"/"1" or "false"/"0") wins when
+ * it is set; without it the default is the FORCE_WAITLIST constant in worker.js, passed in here.
  * @param {{ FORCE_WAITLIST?: string | boolean } | undefined} env
+ * @param {boolean} [defaultOn] the constant in worker.js
  */
-export function gateEnabled(env) {
-  const value = String(env?.FORCE_WAITLIST ?? 'true').trim().toLowerCase();
+export function gateEnabled(env, defaultOn = true) {
+  const value = String(env?.FORCE_WAITLIST ?? defaultOn).trim().toLowerCase();
   return value !== 'false' && value !== '0';
 }

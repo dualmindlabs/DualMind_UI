@@ -23,6 +23,10 @@ import { DIST, type FakeAssets, fakeAssets } from './fake-assets';
 const ORIGIN = 'https://arena.dualmindlab.tech';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
+// Production has the gate off (FORCE_WAITLIST = false in worker.js). The Worker variable switches it
+// back on, which is the rollback; these tests exercise that state unless they say otherwise.
+const GATE_ON = { FORCE_WAITLIST: 'true' };
+
 let assets: FakeAssets;
 let backend: Mock<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>;
 
@@ -54,7 +58,11 @@ function backendUrl(): string {
 
 function call(
   pathAndQuery: string,
-  { cookie, method = 'GET', env = {} }: { cookie?: string; method?: string; env?: object } = {},
+  {
+    cookie,
+    method = 'GET',
+    env = GATE_ON,
+  }: { cookie?: string; method?: string; env?: object } = {},
 ) {
   const headers = new Headers();
   if (cookie) headers.set('Cookie', cookie);
@@ -148,6 +156,30 @@ describe('waitlist gate: legal pages stay public', () => {
   it('the FORCE_WAITLIST variable "false" switches the gate off', async () => {
     const response = await call('/', { env: { FORCE_WAITLIST: 'false' } });
     expect(response.status).toBe(200);
+  });
+});
+
+describe('the Arena is open (gate off by default)', () => {
+  it('serves every page without a cookie or variable, the API included', async () => {
+    for (const pathAndQuery of ['/', '/leaderboard/', '/design/', '/robots.txt', '/sitemap.xml']) {
+      const response = await call(pathAndQuery, { env: {} });
+      expect(response.status, pathAndQuery).not.toBe(302);
+    }
+    const home = await call('/', { env: {} });
+    expect(home.status).toBe(200);
+    expect(await home.text()).toContain('blind battles between AI models');
+    expect((await call('/api/health', { env: {} })).status).toBe(200);
+  });
+
+  it('does not set the preview cookie or redirect on ?preview links', async () => {
+    const on = await call('/?preview=dualmind-preview', { env: {} });
+    expect(on.status).toBe(200);
+    expect(on.headers.get('set-cookie')).toBeNull();
+    expect((await call('/?preview=off', { env: {} })).status).toBe(200);
+  });
+
+  it('the FORCE_WAITLIST variable "true" puts the gate back (rollback without a deploy)', async () => {
+    expect((await call('/', { env: { FORCE_WAITLIST: 'true' } })).status).toBe(302);
   });
 });
 

@@ -205,7 +205,10 @@ describe('headers on real responses', () => {
   });
 
   it('the waitlist redirect gets them too', async () => {
-    const response = await worker.fetch(new Request(`${ORIGIN}/`), { ASSETS: fakeAssets(DIST) });
+    const response = await worker.fetch(new Request(`${ORIGIN}/`), {
+      ASSETS: fakeAssets(DIST),
+      FORCE_WAITLIST: 'true',
+    });
     expect(response.status).toBe(302);
     expect(response.headers.get('strict-transport-security')).toContain('max-age=63072000');
   });

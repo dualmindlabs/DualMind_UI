@@ -99,6 +99,7 @@ describe('legacy redirects', () => {
   it('redirects are still behind the waitlist gate', async () => {
     const response = await worker.fetch(new Request(`${ORIGIN}/index.html`), {
       ASSETS: fakeAssets(DIST),
+      FORCE_WAITLIST: 'true',
     });
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toMatch(/^https:\/\/early\.dualmindlab\.tech\//);

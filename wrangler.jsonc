@@ -16,8 +16,9 @@
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
-    // Every request runs worker.js first, so the pre-launch redirect (FORCE_WAITLIST in
-    // worker.js) also covers paths that match a static file, such as / and /leaderboard/.
+    // Every request runs worker.js first, so the waitlist redirect (FORCE_WAITLIST in
+    // worker.js, off since the Arena opened) covers paths that match a static file, such as /
+    // and /leaderboard/, if it is switched back on.
     "run_worker_first": true
   },
   "vars": {
