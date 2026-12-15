@@ -63,6 +63,8 @@ export async function seriousViolations(page: Page) {
 }
 
 export async function expectNoSeriousViolations(page: Page, label: string) {
+  // The model marquee fades in for a couple of seconds; axe must not measure contrast mid-fade.
+  await page.waitForTimeout(2500);
   const serious = await seriousViolations(page);
   expect(
     serious,

@@ -13,7 +13,9 @@ interface HeroSectionProps {
   stats: LiveStatsState;
 }
 
-const lineClass = 'block animate-rise';
+// The headline and the two lines under it are the page's largest paint: they slide in without a
+// fade (animate-slide), so they are visible from the first frame instead of after the animation.
+const lineClass = 'block animate-slide';
 
 /**
  * The landing page's first screen: the promise in three heavy lines, the composer, and next to
@@ -62,11 +64,11 @@ export function HeroSection({ onAsk, stats }: HeroSectionProps) {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-[34rem] animate-rise text-lead text-fg-soft [animation-delay:300ms]">
+          <p className="mt-6 max-w-[34rem] animate-slide text-lead text-fg-soft [animation-delay:300ms]">
             {HERO.subhead}
           </p>
           <p
-            className="mt-3 max-w-[34rem] animate-rise text-ui-sm text-muted [animation-delay:360ms]"
+            className="mt-3 max-w-[34rem] animate-slide text-ui-sm text-muted [animation-delay:360ms]"
             data-testid="hero-lineup"
           >
             {lineupLine(
