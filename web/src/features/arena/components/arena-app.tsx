@@ -193,6 +193,7 @@ function ArenaLayout({ empty }: { empty: boolean }) {
                   <MatchmakingOverlay
                     active={pairing && firstTurn?.phase === 'submitting'}
                     mode={mode === 'side' ? 'side' : 'battle'}
+                    onStop={battle.stop}
                   />
                 </div>
                 <div

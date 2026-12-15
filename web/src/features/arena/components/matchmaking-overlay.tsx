@@ -34,17 +34,23 @@ function Orb({ who, ref }: { who: 'a' | 'b'; ref: Ref<HTMLSpanElement> }) {
  * (it never delays the answers) and is decoration: the arena announces the state itself.
  * Under reduced motion the orbs rest in place and the text stays on its first line.
  */
+/** After this long the overlay admits the wait is long and offers Stop. */
+export const SLOW_HINT_MS = 15_000;
+
 export function MatchmakingOverlay({
   active,
   mode,
+  onStop,
 }: {
   active: boolean;
   mode: Exclude<ArenaMode, 'direct'>;
+  onStop?: () => void;
 }) {
   const reduce = useShouldReduceMotion();
   const animated = canAnimate() && !reduce;
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState(0);
+  const [slow, setSlow] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
   const orbA = useRef<HTMLSpanElement | null>(null);
   const orbB = useRef<HTMLSpanElement | null>(null);
@@ -97,6 +103,16 @@ export function MatchmakingOverlay({
     };
   }, [mounted, animated, steps.length]);
 
+  // A long wait says so and offers a way out; it resets when the beat ends.
+  useEffect(() => {
+    if (!active) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), SLOW_HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+
   // Fade out when the answers arrive.
   useEffect(() => {
     if (active || !mounted || !animated) return;
@@ -105,12 +121,23 @@ export function MatchmakingOverlay({
       easing: EXPO,
       fill: 'forwards',
     });
-    if (!fade) return;
-    fade.onfinish = () => {
+    if (!fade) {
+      // Nothing to fade (no element, no animation support): never leave the veil over the answers.
+      setMounted(false);
+      setStep(0);
+      return;
+    }
+    const done = () => {
       setMounted(false);
       setStep(0);
     };
-    return () => fade.cancel();
+    fade.onfinish = done;
+    // A fade that never reports back (hidden tab, cancelled animation) must not keep the veil.
+    const backstop = window.setTimeout(done, 600);
+    return () => {
+      window.clearTimeout(backstop);
+      fade.cancel();
+    };
   }, [active, mounted, animated]);
 
   if (!mounted) return null;
@@ -118,7 +145,7 @@ export function MatchmakingOverlay({
   return (
     <div
       ref={root}
-      aria-hidden="true"
+      aria-hidden={slow ? undefined : true}
       data-testid="matchmaking"
       className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-bg/92 px-6"
     >
@@ -142,9 +169,30 @@ export function MatchmakingOverlay({
         </div>
         <div className="grid gap-2">
           <p className="text-h3 font-semibold tracking-tight text-fg">Finding two models</p>
-          <p key={step} className="min-h-6 text-ui text-fg-soft motion-safe:animate-rise">
+          <p
+            key={step}
+            aria-hidden="true"
+            className="min-h-6 text-ui text-fg-soft motion-safe:animate-rise"
+          >
             {steps[step]}
           </p>
+          {slow && active ? (
+            <div
+              data-testid="matchmaking-slow"
+              className="pointer-events-auto grid justify-items-center gap-3"
+            >
+              <p className="text-ui text-fg-soft">This is taking longer than usual.</p>
+              {onStop ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  className="min-h-11 rounded-full border border-line-strong bg-surface-2 px-5 text-ui font-medium text-fg hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Stop and try again
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

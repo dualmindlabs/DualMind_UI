@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MatchmakingOverlay } from '@/features/arena/components/matchmaking-overlay';
+import { MatchmakingOverlay, SLOW_HINT_MS } from '@/features/arena/components/matchmaking-overlay';
 
 // The matchmaking beat covers the stage only while the first prompt of a battle is submitting. It
 // is decoration (hidden from assistive technology) and goes away at once where nothing can fade.
@@ -30,4 +30,19 @@ describe('MatchmakingOverlay', () => {
     rerender(<MatchmakingOverlay active={false} mode="battle" />);
     expect(screen.queryByTestId('matchmaking')).toBeNull();
   });
+
+  it('after a long wait says so and offers Stop', () => {
+    vi.useFakeTimers();
+    const onStop = vi.fn();
+    render(<MatchmakingOverlay active mode="battle" onStop={onStop} />);
+    expect(screen.queryByTestId('matchmaking-slow')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(SLOW_HINT_MS + 10);
+    });
+    expect(screen.getByTestId('matchmaking-slow')).toHaveTextContent('taking longer than usual');
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and try again' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
 });
+
+afterEach(() => vi.useRealTimers());
