@@ -93,7 +93,7 @@ describe('info page content', () => {
   it('gives each legal page a summary callout and the update date', () => {
     for (const slug of ['privacy', 'terms', 'cookies']) {
       const page = infoPages.find(p => p.slug === slug);
-      expect(page?.updated).toBe('2026-11-26');
+      expect(page?.updated).toBe(slug === 'privacy' ? '2026-12-15' : '2026-11-26');
       const hasSummary = page?.sections.some(section =>
         section.blocks.some(block => block.type === 'callout' && block.tone === 'summary'),
       );
@@ -171,6 +171,12 @@ describe('info page content', () => {
     expect(text).not.toMatch(/\b(testimonial|trusted by|\d+ (?:users|teams))\b/i);
     const ids = pricingContent.sections.map(section => section.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('privacy names the real API host and no longer says Azure', () => {
+    const privacy = allText(privacyContent).join('\n');
+    expect(privacy).toMatch(/Cloudflare Containers/);
+    expect(privacy).not.toMatch(/Azure/);
   });
 
   it('privacy and cookies disclose the breach check and no longer mention a CDN for fonts', () => {

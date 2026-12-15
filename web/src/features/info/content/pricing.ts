@@ -103,5 +103,15 @@ export const pricingContent: PageContent = {
         },
       ],
     },
+    {
+      id: 'teams',
+      heading: 'For teams',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'If your team wants to use DualMind to evaluate models, [talk to us](https://dualmindlab.tech/contact-sales). Nothing for teams is shipped yet, so we would rather learn what you need than promise features. The plans we are thinking about are on the [company pricing page](https://dualmindlab.tech/pricing).',
+        },
+      ],
+    },
   ],
 };
