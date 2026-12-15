@@ -304,3 +304,39 @@ test.describe('robots.txt and sitemap.xml', () => {
     });
   }
 });
+
+test.describe('waitlist confirmation email', () => {
+  const on = { WAITLIST_CONFIRM_EMAIL: 'true', RESEND_API_KEY: 'k', WAITLIST_EMAIL_FROM: 'DualMind <hi@example.com>' };
+  const post = () =>
+    new Request(`${ORIGIN}/api/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: ORIGIN },
+      body: JSON.stringify({ email: 'ada@example.com' }),
+    });
+
+  test('is off by default: nothing is sent', async () => {
+    const sent: string[] = [];
+    const db = fakeDb();
+    const res = await handleSignup(post(), { DB: db }, { rateLimit: allow, sendEmail: async (_e: unknown, to: string) => { sent.push(to); } });
+    expect(res.status).toBe(201);
+    expect(sent).toEqual([]);
+  });
+
+  test('sends once for a new address and not for a known one', async () => {
+    const sent: string[] = [];
+    const db = fakeDb();
+    const opts = { rateLimit: allow, sendEmail: async (_e: unknown, to: string) => { sent.push(to); } };
+    await handleSignup(post(), { DB: db, ...on }, opts);
+    await handleSignup(post(), { DB: db, ...on }, opts);
+    expect(sent).toEqual(['ada@example.com']);
+  });
+
+  test('a failing provider does not fail the signup', async () => {
+    const { sendConfirmEmail } = await import('../server/confirm-email.js');
+    const failing = async () => new Response('no', { status: 500 });
+    expect(await sendConfirmEmail(on, 'ada@example.com', failing as unknown as typeof fetch)).toBe(false);
+    const ok = async () => new Response('{}', { status: 200 });
+    expect(await sendConfirmEmail(on, 'ada@example.com', ok as unknown as typeof fetch)).toBe(true);
+    expect(await sendConfirmEmail({}, 'ada@example.com', ok as unknown as typeof fetch)).toBe(false);
+  });
+});

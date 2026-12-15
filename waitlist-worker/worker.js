@@ -9,7 +9,7 @@ export default {
     // traffic log here: it ran only for requests no static file matched, mostly bots, and it
     // wrote raw IP addresses.
     if (url.pathname === '/api/signup') {
-      return handleSignup(request, env);
+      return handleSignup(request, env, { waitUntil: ctx ? promise => ctx.waitUntil(promise) : undefined });
     }
     // Lead capture (waitlist + enterprise), CORS for the marketing site: see server/leads.js.
     if (url.pathname === '/api/leads' || url.pathname === '/api/leads/delete') {

@@ -27,6 +27,8 @@
  * stopping a determined one.
  */
 
+import { confirmEmailEnabled, sendConfirmEmail } from './confirm-email.js';
+
 export const MAX_BODY_BYTES = 2048;
 export const MAX_EMAIL_LENGTH = 254;
 export const MAX_USER_AGENT_LENGTH = 256;
@@ -62,7 +64,11 @@ export function sanitiseRef(value) {
   return REF_PATTERN.test(ref) ? ref : null;
 }
 
-export async function handleSignup(request, env, { rateLimit = cacheRateLimit } = {}) {
+export async function handleSignup(
+  request,
+  env,
+  { rateLimit = cacheRateLimit, sendEmail = sendConfirmEmail, waitUntil = undefined } = {},
+) {
   const url = new URL(request.url);
 
   if (request.method !== 'POST') {
@@ -124,7 +130,13 @@ export async function handleSignup(request, env, { rateLimit = cacheRateLimit } 
     return json({ error: 'server_error' }, 500);
   }
   try {
-    await env.DB.prepare(INSERT_SQL).bind(email, ref, country, userAgent).run();
+    const result = await env.DB.prepare(INSERT_SQL).bind(email, ref, country, userAgent).run();
+    // Off unless WAITLIST_CONFIRM_EMAIL is set; only a new address gets a mail.
+    if (result?.meta?.changes === 1 && confirmEmailEnabled(env)) {
+      const sending = sendEmail(env, email);
+      if (waitUntil) waitUntil(sending);
+      else await sending;
+    }
     // The same answer for a new and a known address: no email enumeration.
     return json({ status: 'created' }, 201);
   } catch (error) {

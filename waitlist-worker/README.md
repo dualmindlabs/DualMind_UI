@@ -112,6 +112,9 @@ The `ref` query parameter is read on load and sent with the signup. `ref=arena` 
 | `TURNSTILE_SECRET` | Turnstile check (the site key goes in the landing page's widget). Unset means no check, so set it before launch. |
 | `LEAD_WEBHOOK_URL` | enterprise lead notifications (Slack/Discord webhook) |
 | `LEAD_WEBHOOK_TOKEN` | optional bearer token for that webhook |
+| `WAITLIST_CONFIRM_EMAIL` | `true` turns on the waitlist confirmation email (off by default) |
+| `RESEND_API_KEY` | secret, Resend API key for that email |
+| `WAITLIST_EMAIL_FROM` | verified sender, e.g. `DualMind <hello@dualmindlab.tech>` |
 | `POLICY_VERSION` | optional; overrides the privacy policy version recorded with consent (default in code: `2026-12-13`; bump it when the policy changes) |
 
 **Deploy note:** `migrations/0002_leads.sql` is applied by `deploy-waitlist.yml` on merge to master. Not applied by this PR.
