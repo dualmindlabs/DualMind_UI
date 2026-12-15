@@ -23,9 +23,10 @@ import { DIST, type FakeAssets, fakeAssets } from './fake-assets';
 const ORIGIN = 'https://arena.dualmindlab.tech';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
-// Production has the gate off (FORCE_WAITLIST = false in worker.js). The Worker variable switches it
-// back on, which is the rollback; these tests exercise that state unless they say otherwise.
+// Production has the gate on (FORCE_WAITLIST = true in worker.js). The Worker variable overrides it
+// both ways; GATE_ON pins the default state, GATE_OFF is the opened Arena.
 const GATE_ON = { FORCE_WAITLIST: 'true' };
+const GATE_OFF = { FORCE_WAITLIST: 'false' };
 
 let assets: FakeAssets;
 let backend: Mock<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>;
@@ -159,27 +160,27 @@ describe('waitlist gate: legal pages stay public', () => {
   });
 });
 
-describe('the Arena is open (gate off by default)', () => {
-  it('serves every page without a cookie or variable, the API included', async () => {
+describe('the Arena when opened with FORCE_WAITLIST="false"', () => {
+  it('serves every page without a cookie, the API included', async () => {
     for (const pathAndQuery of ['/', '/leaderboard/', '/design/', '/robots.txt', '/sitemap.xml']) {
-      const response = await call(pathAndQuery, { env: {} });
+      const response = await call(pathAndQuery, { env: GATE_OFF });
       expect(response.status, pathAndQuery).not.toBe(302);
     }
-    const home = await call('/', { env: {} });
+    const home = await call('/', { env: GATE_OFF });
     expect(home.status).toBe(200);
     expect(await home.text()).toContain('blind battles between AI models');
-    expect((await call('/api/health', { env: {} })).status).toBe(200);
+    expect((await call('/api/health', { env: GATE_OFF })).status).toBe(200);
   });
 
   it('does not set the preview cookie or redirect on ?preview links', async () => {
-    const on = await call('/?preview=dualmind-preview', { env: {} });
+    const on = await call('/?preview=dualmind-preview', { env: GATE_OFF });
     expect(on.status).toBe(200);
     expect(on.headers.get('set-cookie')).toBeNull();
-    expect((await call('/?preview=off', { env: {} })).status).toBe(200);
+    expect((await call('/?preview=off', { env: GATE_OFF })).status).toBe(200);
   });
 
-  it('the FORCE_WAITLIST variable "true" puts the gate back (rollback without a deploy)', async () => {
-    expect((await call('/', { env: { FORCE_WAITLIST: 'true' } })).status).toBe(302);
+  it('is gated when no variable is set (the constant is true)', async () => {
+    expect((await call('/', { env: {} })).status).toBe(302);
   });
 });
 
