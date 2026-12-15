@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- The Arena is open: `FORCE_WAITLIST` in `worker.js` is now `false`, so `arena.dualmindlab.tech` serves everyone instead of redirecting to the waitlist. The gate and the `?preview=` cookie stay for rollback: set the constant back to `true`, or set the Worker variable `FORCE_WAITLIST="true"` (the variable now overrides the constant either way, see `server/gate.js`).
+
 ### Public "try it" without an account (flag off by default)
 
 - **Guest battle**: a few free tries a day (the backend sets the number), "Try another question" after each, a counter, an "AI-generated" label on every answer, a short privacy line, and a "Come back tomorrow, or join the waitlist" state with a link to the waitlist when the address, network or whole site has used its free battles. Still behind `VITE_FEATURE_GUEST_BATTLE` and the backend `guestBattle` flag. The privacy text says how the IP is used.

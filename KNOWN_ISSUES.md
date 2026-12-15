@@ -93,12 +93,13 @@ Last updated: 2026-11-25
 
 ### N8 · The arena host redirects every request to the waitlist
 
-- **Severity:** Medium · **Status:** By design until launch. Confirmed live on 2026-11-23.
-- **Where:** `worker.js` (`FORCE_WAITLIST = true`, the pre-launch gate). While it is true, every request, `/robots.txt` and `/sitemap.xml` included, gets a temporary 302 to `https://early.dualmindlab.tech/?ref=arena`, unless the visitor has the preview cookie (`?preview=dualmind-preview`).
+- **Severity:** Medium · **Status:** Fixed on 2026-12-15: the gate is switched off and the arena is open. The notes below describe the gated state, which can be switched back on (see "To roll back").
+- **Where:** `worker.js` (`FORCE_WAITLIST`, the pre-launch gate, now `false`). While it is on, every request, `/robots.txt` and `/sitemap.xml` included, gets a temporary 302 to `https://early.dualmindlab.tech/?ref=arena`, unless the visitor has the preview cookie (`?preview=dualmind-preview`).
 - **How to reproduce:** `curl -sI https://arena.dualmindlab.tech/robots.txt` and `/sitemap.xml` both answer `302` with `location: https://early.dualmindlab.tech/?ref=arena`.
 - **Impact:** search engines cannot read the arena's robots file or sitemap yet. That is intended before launch.
 - **What is already correct for launch:** `build.js` writes `dist/robots.txt` and `dist/sitemap.xml` on every build, from the pages in `dist/`, using `VITE_SITE_URL` (default `https://arena.dualmindlab.tech`, the same default as the web app's canonical URLs and the Worker route in `wrangler.jsonc`). The robots file disallows `/api/` and points at the sitemap on that host. There is deliberately no static copy in `web/public/`: the build overwrites it, so a second copy could only drift. The waitlist host has its own file, `waitlist-worker/public/robots.txt`.
-- **To open the arena:** set `FORCE_WAITLIST` to `false` (see the comment at the top of `worker.js`).
+- **Opened:** `FORCE_WAITLIST` is `false` in `worker.js`.
+- **To roll back:** set the constant back to `true` and merge to `master`, or set the Worker variable `FORCE_WAITLIST="true"` in Cloudflare (the variable overrides the constant, so no deploy is needed).
 
 ### N9 · `master` still carries the classic arena
 
@@ -151,7 +152,7 @@ Fixed in the cycle 4 PR for [#136](https://github.com/dualmindlabs/DualMind_UI/i
 
 ### N13 · Legacy files are still served
 
-- **Severity:** Low · **Status:** Open, order-dependent. `/manifest.json` (old PWA manifest, broken icons), `/config.js` and the 1x1 placeholder `/og-image.png` are still in `dist/`. `build.js` falls back to the public Supabase values in `config.js` when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are not set, so set both in Cloudflare first, then finish S13b in `docs/RELEASE-MERGE.md` (drop the files from `build.js`, point `/og-image.png` to `/og-default.png`). `FORCE_WAITLIST` (N8) is a separate, owner-only switch.
+- **Severity:** Low · **Status:** Open, order-dependent. `/manifest.json` (old PWA manifest, broken icons), `/config.js` and the 1x1 placeholder `/og-image.png` are still in `dist/`. `build.js` falls back to the public Supabase values in `config.js` when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are not set, so set both in Cloudflare first, then finish S13b in `docs/RELEASE-MERGE.md` (drop the files from `build.js`, point `/og-image.png` to `/og-default.png`). `FORCE_WAITLIST` (N8) is now off.
 
 ---
 

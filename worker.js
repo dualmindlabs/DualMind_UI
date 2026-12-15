@@ -1,29 +1,30 @@
 // ---------------------------------------------------------------------------
-// Pre-launch: every Arena visitor goes to the waitlist, until the Arena is rebuilt.
+// The pre-launch waitlist gate, switched OFF on 2026-12-15: the Arena is open to everyone.
 //
-// While FORCE_WAITLIST is true, EVERY request to this worker (all paths, including /,
-// /leaderboard/ and /api/*, and all methods) gets a temporary 302 redirect to
-// https://early.dualmindlab.tech/?ref=arena. The query string is kept, `preview` is dropped, and
-// `ref=arena` is added unless the link already has a `ref`. It is a 302, not a 301, so browsers
-// and search engines don't remember it and switching it off works at once.
+// The gate code stays so it can be switched back on quickly. While it is on (FORCE_WAITLIST
+// true), EVERY request to this worker (all paths, including /, /leaderboard/ and /api/*, and all
+// methods) gets a temporary 302 redirect to https://early.dualmindlab.tech/?ref=arena. The query
+// string is kept, `preview` is dropped, and `ref=arena` is added unless the link already has a
+// `ref`. It is a 302, not a 301, so browsers and search engines don't remember it.
 //
-// wrangler.jsonc sets `assets.run_worker_first: true` so that requests for real files such as
-// / and /leaderboard/ reach this code too; without it, Cloudflare serves those files directly.
+// ROLLBACK: either set the FORCE_WAITLIST constant below back to true and merge to master
+// (Workers Builds deploys it), or, without a code change, set the Worker variable
+// FORCE_WAITLIST="true" in the Cloudflare dashboard (the variable overrides the constant;
+// "false" or "0" switches the gate off again).
 //
-// To switch the redirect off: set FORCE_WAITLIST to false and merge to master (Workers Builds
-// deploys it). The Arena then works as before; run_worker_first can stay on, because
-// serveArena() serves the static files itself.
+// wrangler.jsonc sets `assets.run_worker_first: true` so requests for real files such as
+// / and /leaderboard/ reach this code; serveArena() serves the static files itself.
 //
-// The legal pages (/privacy/, /terms/, /cookies/), /.well-known/* and the files they load
-// (/assets/*, /og/*, favicons) are the one exception: GET and HEAD pass the gate (server/gate.js),
-// because the waitlist's privacy and terms links point at them. FORCE_WAITLIST="false" as a
-// Worker variable also switches the gate off, without a code change.
+// While the gate is on, the legal pages (/privacy/, /terms/, /cookies/), /.well-known/* and the
+// files they load (/assets/*, /og/*, favicons) pass it for GET and HEAD (server/gate.js),
+// because the waitlist's privacy and terms links point at them.
 //
-// Preview bypass, for showing the Arena while it is closed:
+// Preview bypass, for showing the Arena while the gate is on:
 //   https://arena.dualmindlab.tech/?preview=dualmind-preview   sets a `dm_preview` cookie (30 days)
 //   https://arena.dualmindlab.tech/?preview=off                clears it
 // Requests that carry the cookie skip the redirect. The code is not a secret: nothing sensitive
-// is behind it, it only keeps ordinary visitors on the waitlist.
+// is behind it, it only keeps ordinary visitors on the waitlist. With the gate off, both links
+// are ignored.
 // ---------------------------------------------------------------------------
 //
 // After the gate, requests go through, in order (docs/architecture.md, "Worker request flow"):
@@ -67,7 +68,7 @@ import {
 } from './server/share.js';
 import { loadWebManifest } from './server/web-manifest.js';
 
-const FORCE_WAITLIST = true;
+const FORCE_WAITLIST = false;
 const WAITLIST_URL = 'https://early.dualmindlab.tech/';
 const PREVIEW_CODE = 'dualmind-preview';
 const PREVIEW_COOKIE = 'dm_preview';
@@ -102,9 +103,9 @@ function methodNotAllowed(allow) {
 
 // The pre-launch gate (see the comment at the top).
 async function handleRequest(request, env, ctx) {
-  // FORCE_WAITLIST is the default; the FORCE_WAITLIST variable ("false") switches the gate off
-  // without a code change (server/gate.js).
-  if (!FORCE_WAITLIST || !gateEnabled(env)) {
+  // The FORCE_WAITLIST constant is the default; the FORCE_WAITLIST Worker variable ("true" or
+  // "false") overrides it without a code change (server/gate.js).
+  if (!gateEnabled(env, FORCE_WAITLIST)) {
     return serveArena(request, env, ctx);
   }
 

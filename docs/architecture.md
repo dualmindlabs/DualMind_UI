@@ -38,7 +38,7 @@ How the DualMind Arena frontend is built, served and organised while it moves fr
   | `/leaderboard/` | `routes/leaderboard.tsx` | `leaderboard` | prerendered shell; the board loads in the browser from the public `GET /api/arena/model-stats` (no sign-in) and refreshes every minute | `leaderboard/index.html` |
   | `/models/` | `routes/models.tsx` | `models` (on `leaderboard`) | prerendered shell; same live data as the leaderboard | `models/index.html` |
 
-- **The pre-launch gate stays.** `FORCE_WAITLIST` in `worker.js` sends every visitor to the waitlist; `?preview=dualmind-preview` sets a `dm_preview` cookie that lets you in. Slices can therefore merge to `master` without exposing half-migrated states.
+- **The pre-launch gate is off since 2026-12-15, the code stays for rollback.** With `FORCE_WAITLIST` on (constant in `worker.js` or the Worker variable), every visitor is sent to the waitlist; `?preview=dualmind-preview` sets a `dm_preview` cookie that lets you in.
 
 ## 2. Repository layout
 
@@ -134,7 +134,7 @@ Every top-level folder of `web/src` has a README with its purpose and rules.
 
 `worker.js` handles every request (`run_worker_first: true`), in this order:
 
-1. **Waitlist gate.** While `FORCE_WAITLIST` is on, visitors without the `dm_preview` cookie get a 302 to the waitlist.
+1. **Waitlist gate.** Off by default since 2026-12-15. While `FORCE_WAITLIST` is on, visitors without the `dm_preview` cookie get a 302 to the waitlist.
 2. **Rate limits (BE-3).** Every `/api/*` request first passes `checkRateLimit()` (`server/rate-limit.js`); over the limit it is answered with a 429 right there (see "Rate limits" below). Then **`/api/v2` and `/api/v2/*`** go to the Worker's own API, a Hono app in `server/v2/` loaded with a dynamic `import()` (see "The `/api/v2` router" below); they never fall through to the proxy. **Other `/api/*`** goes to the hardened proxy (`server/api-proxy.js`).
 3. **Legacy redirects** from the table in `server/redirects.js` (301).
 4. **Client-only routes** of the web app get the SPA fallback page with status 200 (`SPA_FALLBACK_ROUTES`: `/update-password.html` and `/auth-callback.html` since S6, `/share` and `/share/*` since S11). Share links get it never cached and with their link-preview tags (see "Share page and link previews" below).

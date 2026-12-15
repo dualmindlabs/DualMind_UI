@@ -174,7 +174,13 @@ const backend = http.createServer((request, response) => {
   );
 });
 backend.listen(backendPort, '127.0.0.1');
-config.vars = { ...(config.vars ?? {}), BACKEND_URL: `http://127.0.0.1:${backendPort}` };
+// FORCE_WAITLIST=true turns the waitlist gate back on for these suites (the production default is
+// off since the Arena opened), so the gate and the preview-cookie bypass stay covered in workerd.
+config.vars = {
+  ...(config.vars ?? {}),
+  BACKEND_URL: `http://127.0.0.1:${backendPort}`,
+  FORCE_WAITLIST: 'true',
+};
 
 const tmpDir = path.join(webDir, 'tests', '.tmp');
 mkdirSync(tmpDir, { recursive: true });

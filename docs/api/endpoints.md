@@ -20,7 +20,7 @@ Legend for **Status**: `used` (called by the UI and works), `broken` (called but
 | --- | --- | --- |
 | Production API | `https://api.dualmindlab.tech` | What the browser calls directly today (cross-origin, CORS `*`). |
 | Local API | `http://localhost:5079` | Default in `js/api/config/ApiConfig.js` and `js/apiInstance.js` when no config is set. |
-| Same-origin via the Worker | `/api/*` on the Arena origin | The `dualmind-arena` Worker proxies `/api/*` to `BACKEND_URL` (default production API) and maps `/api/health` to `/health`. The current UI does **not** use it (it always sets an absolute base URL). The new client will. While `FORCE_WAITLIST` is `true` in `worker.js`, every request to the Arena origin, `/api/*` included, gets a 302 to the waitlist. |
+| Same-origin via the Worker | `/api/*` on the Arena origin | The `dualmind-arena` Worker proxies `/api/*` to `BACKEND_URL` (default production API) and maps `/api/health` to `/health`. The current UI does **not** use it (it always sets an absolute base URL). The new client will. The pre-launch gate is off (since 2026-12-15). While `FORCE_WAITLIST` is on (constant in `worker.js` or the Worker variable), every request to the Arena origin, `/api/*` included, gets a 302 to the waitlist. |
 | Supabase | `window.DUALMIND_CONFIG.supabase.url` | Project URL and anon key come from `config.js` / environment. They are not repeated here. |
 
 The base URL is resolved from `window.DUALMIND_CONFIG` (`apiBaseUrl`, `backendUrl` or `serverUrl`), then `localStorage['dualmind.api.baseUrl']`, then `http://localhost:5079`.
