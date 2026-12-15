@@ -11,7 +11,7 @@ export const privacyContent: PageContent = {
   heading: { text: 'Privacy,', human: 'in plain words.' },
   intro:
     'This policy explains what DualMind Arena ("we", "us") collects when you use the Arena at arena.dualmindlab.tech and the waitlist at early.dualmindlab.tech, and what we do with it.',
-  updated: '2026-11-26',
+  updated: '2026-12-15',
   sections: [
     {
       id: 'summary',
@@ -161,8 +161,9 @@ export const privacyContent: PageContent = {
               description: 'Hosting and delivery of this site, and the database for the waitlist.',
             },
             {
-              term: 'Microsoft Azure',
-              description: 'Hosting for the DualMind API, which stores threads, answers and votes.',
+              term: 'Cloudflare Containers',
+              description:
+                'Hosting for the DualMind API, which stores threads, answers and votes (the same provider as above).',
             },
             {
               term: 'Cloudflare Turnstile',
