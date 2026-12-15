@@ -116,7 +116,7 @@ export async function startInstance({ port, turnstile }) {
   const mf = new Miniflare(
     convertV4MiniflareOptions({
       modulesRoot: root,
-      modules: ['worker.js', 'server/signup.js', 'server/leads.js'].map(p => ({ type: 'ESModule', path: path.join(root, p) })),
+      modules: ['worker.js', 'server/signup.js', 'server/confirm-email.js', 'server/leads.js'].map(p => ({ type: 'ESModule', path: path.join(root, p) })),
       compatibilityDate: '2024-12-01',
       d1Databases: { DB: `e2e-${port}` },
       serviceBindings: { ASSETS: serveAsset },
