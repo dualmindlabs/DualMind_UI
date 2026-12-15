@@ -34,17 +34,23 @@ function Orb({ who, ref }: { who: 'a' | 'b'; ref: Ref<HTMLSpanElement> }) {
  * (it never delays the answers) and is decoration: the arena announces the state itself.
  * Under reduced motion the orbs rest in place and the text stays on its first line.
  */
+/** After this long the overlay admits the wait is long and offers Stop. */
+export const SLOW_HINT_MS = 15_000;
+
 export function MatchmakingOverlay({
   active,
   mode,
+  onStop,
 }: {
   active: boolean;
   mode: Exclude<ArenaMode, 'direct'>;
+  onStop?: () => void;
 }) {
   const reduce = useShouldReduceMotion();
   const animated = canAnimate() && !reduce;
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState(0);
+  const [slow, setSlow] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
   const orbA = useRef<HTMLSpanElement | null>(null);
   const orbB = useRef<HTMLSpanElement | null>(null);
@@ -55,6 +61,7 @@ export function MatchmakingOverlay({
   // Mount when it starts; unmount at once where there is nothing to fade.
   if (active && !mounted) setMounted(true);
   if (!active && mounted && !animated) setMounted(false);
+  if (!active && slow) setSlow(false);
 
   useEffect(() => {
     if (!mounted || !animated) return;
@@ -97,20 +104,33 @@ export function MatchmakingOverlay({
     };
   }, [mounted, animated, steps.length]);
 
+  // A long wait says so and offers a way out; it resets when the beat ends.
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+
   // Fade out when the answers arrive.
   useEffect(() => {
     if (active || !mounted || !animated) return;
+    const done = () => {
+      setMounted(false);
+      setStep(0);
+    };
     const fade = playOn(root.current, [{ opacity: 1 }, { opacity: 0 }], {
       duration: 260,
       easing: EXPO,
       fill: 'forwards',
     });
-    if (!fade) return;
-    fade.onfinish = () => {
-      setMounted(false);
-      setStep(0);
+    if (fade) fade.onfinish = done;
+    // Nothing to fade, or a fade that never reports back (hidden tab, cancelled animation): the
+    // veil must not stay over the answers.
+    const backstop = window.setTimeout(done, fade ? 600 : 0);
+    return () => {
+      window.clearTimeout(backstop);
+      fade?.cancel();
     };
-    return () => fade.cancel();
   }, [active, mounted, animated]);
 
   if (!mounted) return null;
@@ -118,9 +138,9 @@ export function MatchmakingOverlay({
   return (
     <div
       ref={root}
-      aria-hidden="true"
+      aria-hidden={slow ? undefined : true}
       data-testid="matchmaking"
-      className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-bg/92 px-6"
+      className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-bg/97 px-6"
     >
       <div className="grid justify-items-center gap-8 text-center">
         <div className="flex items-center">
@@ -142,9 +162,30 @@ export function MatchmakingOverlay({
         </div>
         <div className="grid gap-2">
           <p className="text-h3 font-semibold tracking-tight text-fg">Finding two models</p>
-          <p key={step} className="min-h-6 text-ui text-fg-soft motion-safe:animate-rise">
+          <p
+            key={step}
+            aria-hidden="true"
+            className="min-h-6 text-ui text-fg-soft motion-safe:animate-rise"
+          >
             {steps[step]}
           </p>
+          {slow && active ? (
+            <div
+              data-testid="matchmaking-slow"
+              className="pointer-events-auto grid justify-items-center gap-3"
+            >
+              <p className="text-ui text-fg-soft">This is taking longer than usual.</p>
+              {onStop ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  className="min-h-11 rounded-full border border-line-strong bg-surface-2 px-5 text-ui font-medium text-fg hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Stop waiting
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

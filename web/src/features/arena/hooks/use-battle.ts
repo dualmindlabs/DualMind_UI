@@ -38,6 +38,15 @@ import { type ArenaMode, MODE_DETAILS } from '../lib/modes';
 /** How long the progressive reveal of a finished answer takes (both panes in parallel). */
 export const REVEAL_MS = 1200;
 
+/**
+ * The longest a turn may stay in `submitting` (creating the thread plus the first answers, or the
+ * wait for a Direct stream to open). The API layer has its own timeouts; this is the backstop that
+ * guarantees the arena never hangs on "Finding two models" whatever else goes wrong.
+ */
+export const SUBMIT_WATCHDOG_MS = 90_000;
+/** The thread is a nicety (history); it must not eat the battle's time. */
+const THREAD_TIMEOUT_MS = 8_000;
+
 export interface SendOptions {
   mode: ArenaMode;
   /** Model ids (or names) for model1 and model2; null sides are random. */
@@ -149,10 +158,10 @@ export function useBattle({
       const current = stateRef.current.threadId ?? threadId;
       if (current) return current;
       try {
-        const thread = await api.createThread({
-          title: toThreadTitle(prompt),
-          mode: MODE_DETAILS[mode].threadMode,
-        });
+        const thread = await api.createThread(
+          { title: toThreadTitle(prompt), mode: MODE_DETAILS[mode].threadMode },
+          { timeoutMs: THREAD_TIMEOUT_MS },
+        );
         // The live turns are the thread's content for now: no fetch that would duplicate them.
         queryClient.setQueryData(apiKeys.threads.messages(thread.threadId), []);
         queryClient.setQueryData(apiKeys.threads.detail(thread.threadId), thread);
@@ -178,6 +187,11 @@ export function useBattle({
       announce(options.mode === 'direct' ? 'Asking the model.' : 'Asking both models.');
       const abort = new AbortController();
       controller.current = abort;
+      let timedOut = false;
+      const watchdog = window.setTimeout(() => {
+        timedOut = true;
+        abort.abort();
+      }, SUBMIT_WATCHDOG_MS);
 
       void (async () => {
         let thread: string | null = null;
@@ -196,6 +210,7 @@ export function useBattle({
             )) {
               if (!opened) {
                 opened = true;
+                window.clearTimeout(watchdog);
                 dispatch({ type: 'stream-start', id, at: Date.now() });
               }
               if (event.type === 'delta') dispatch({ type: 'delta', id, text: event.text });
@@ -225,7 +240,10 @@ export function useBattle({
               .catch((error: unknown) => {
                 // A stopped call or a refused key (409) starts over with a new key; any other
                 // failure keeps it, so Try again with the same prompt cannot make a second battle.
-                if (isAbortError(error) || abort.signal.aborted || isConflict(error)) {
+                if (
+                  !timedOut &&
+                  (isAbortError(error) || abort.signal.aborted || isConflict(error))
+                ) {
                   attempts.settle();
                 }
                 throw error;
@@ -244,6 +262,15 @@ export function useBattle({
             });
           }
         } catch (error) {
+          if (timedOut) {
+            // The backstop fired: show the failure card (Try again keeps the same key).
+            const message = getUserMessage(
+              new ApiError({ kind: 'timeout', message: 'The turn did not finish in time' }),
+            );
+            dispatch({ type: 'fail', id, message });
+            announce(`The answers did not arrive. ${message}`);
+            return;
+          }
           if (isAbortError(error) || abort.signal.aborted) {
             dispatch({ type: 'stop', id });
             announce('Stopped.');
@@ -270,6 +297,7 @@ export function useBattle({
           });
           announce(`The answers did not arrive. ${getUserMessage(error)}`);
         } finally {
+          window.clearTimeout(watchdog);
           if (controller.current === abort) controller.current = null;
         }
       })();

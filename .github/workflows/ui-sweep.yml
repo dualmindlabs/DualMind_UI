@@ -1,0 +1,69 @@
+name: UI sweep
+
+# Every page and the arena modes and states at desktop 1440 and phone 360, light and dark, with
+# automatic checks (overflow, tiny or clipped text, broken images, unnamed controls, console
+# errors, failed requests). Artifacts: sweep-shots (PNGs and sweep-report.jsonl).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/ui-sweep.yml'
+      - 'web/tests/shots/sweep.spec.ts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: site
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/web/package-lock.json
+      - name: Build the composed site
+        working-directory: site
+        env:
+          VITE_SUPABASE_URL: https://e2eproject.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-anon-key-not-a-real-key
+          # On so the guest try-it section and the limit pop-up can be shot (the API is mocked).
+          VITE_FEATURE_GUEST_BATTLE: 'true'
+        run: node build.js
+      - name: Install Playwright Chromium
+        working-directory: site/web
+        run: |
+          for attempt in 1 2 3 4; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            sleep 20
+          done
+          exit 1
+      - name: Sweep
+        working-directory: site/web
+        run: npx playwright test -c playwright.shots.config.ts sweep
+      - name: Summary of automatic findings
+        if: always()
+        working-directory: site/web
+        run: |
+          test -f shots-out/sweep-report.jsonl && node -e "
+          const f=require('fs').readFileSync('./shots-out/sweep-report.jsonl','utf8').trim().split('\\n').map(JSON.parse);const m={};
+          for(const x of f){const k=x.kind+' | '+x.detail.slice(0,110);(m[k]??=new Set()).add(x.shot.split('__').slice(1).join('/'));}
+          for(const [k,v] of Object.entries(m))console.log(k,'  <=',[...v].join(','));console.log('total',f.length)" || true
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sweep-shots
+          path: site/web/shots-out/
+          retention-days: 14

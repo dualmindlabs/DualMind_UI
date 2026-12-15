@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useBattle } from '@/features/arena/hooks/use-battle';
+import { SUBMIT_WATCHDOG_MS, useBattle } from '@/features/arena/hooks/use-battle';
 import { ApiClientContext } from '@/hooks/use-api-client';
 import { type ApiClient, ApiError, type Battle } from '@/lib/api';
 
@@ -136,5 +136,44 @@ describe('useBattle and battles that cannot be voted on', () => {
     expect(hook.result.current.state.turns[0]).toMatchObject({ unrated: 'closed' });
     expect(hook.result.current.pendingVotes).toBe(0);
     expect(vote).toHaveBeenCalledOnce();
+  });
+});
+
+describe('useBattle watchdog', () => {
+  it('fails the turn with a retryable error when the API never answers', async () => {
+    vi.useFakeTimers();
+    try {
+      const startBattle = vi.fn<ApiClient['startBattle']>(
+        (_input, options) =>
+          new Promise((_resolve, reject) => {
+            options?.signal?.addEventListener('abort', () =>
+              reject(new DOMException('aborted', 'AbortError')),
+            );
+          }),
+      );
+      const api = {
+        createThread: vi.fn(() => Promise.resolve({ threadId: 't-1' })),
+        startBattle,
+      } as unknown as ApiClient;
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ApiClientContext.Provider value={api}>{children}</ApiClientContext.Provider>
+        </QueryClientProvider>
+      );
+      const hook = renderHook(
+        () => useBattle({ threadId: null, onThreadCreated: vi.fn(), announce: vi.fn() }),
+        { wrapper },
+      );
+      act(() => hook.result.current.send('hello', { mode: 'battle' }));
+      expect(hook.result.current.busy).toBe(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(SUBMIT_WATCHDOG_MS + 100);
+      });
+      expect(hook.result.current.busy).toBe(false);
+      expect(hook.result.current.state.turns[0]).toMatchObject({ phase: 'error' });
+      expect(hook.result.current.state.turns[0]?.error).toMatch(/longer than it should/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
