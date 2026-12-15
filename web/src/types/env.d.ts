@@ -18,6 +18,7 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_GUEST_BATTLE?: string;
   /** `1` enables the /private/ arena page (also needs the backend flag). */
   readonly VITE_FEATURE_PRIVATE_ARENA?: string;
+  readonly VITE_FEATURE_ACCOUNT_DELETION?: string;
   /** Cloudflare Web Analytics site token; unset means no analytics. */
   readonly VITE_ANALYTICS_TOKEN?: string;
 }

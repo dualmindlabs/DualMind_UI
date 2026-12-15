@@ -13,6 +13,7 @@ import { jsonResponse, rejectionOf, scriptedFetch } from './helpers';
 const ENDPOINT_FUNCTIONS = [
   'createPrivateArena',
   'createThread',
+  'deleteAccount',
   'deleteCompare',
   'deletePrivateArena',
   'deleteThread',

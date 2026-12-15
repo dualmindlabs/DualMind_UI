@@ -1,5 +1,6 @@
 import type { Transport } from '../http/transport';
 import type { CallOptions } from '../http/types';
+import { type MutationResult, mutationResultSchema } from '../schemas/common';
 import { type UserProfile, userProfileSchema } from '../schemas/users';
 import { requireText } from './input';
 
@@ -27,6 +28,11 @@ export interface UserEndpoints {
    * `not_found` until the route exists. `syncUser` returns the same profile meanwhile.
    */
   getMe: (options?: CallOptions) => Promise<UserProfile>;
+  /**
+   * `DELETE /api/users/me`: deletes the signed-in account and its data. The API answers 404 until
+   * its `Features:AccountDeletion` flag is on. Not retried; the caller signs out afterwards.
+   */
+  deleteAccount: (options?: CallOptions) => Promise<MutationResult>;
 }
 
 export function createUserEndpoints(transport: Transport): UserEndpoints {
@@ -53,6 +59,12 @@ export function createUserEndpoints(transport: Transport): UserEndpoints {
     getMe: options =>
       transport.json(
         { method: 'GET', path: '/api/users/me', auth: 'required', schema: userProfileSchema },
+        options,
+      ),
+
+    deleteAccount: options =>
+      transport.json(
+        { method: 'DELETE', path: '/api/users/me', auth: 'required', schema: mutationResultSchema },
         options,
       ),
   };
