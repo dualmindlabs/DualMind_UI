@@ -91,7 +91,7 @@ flowchart LR
 
 - **Pages**: `/` is the prerendered landing page; a signed-in visitor gets the arena at the same URL (a small inline script in the head decides before the first paint, and the arena's code is a lazy chunk the landing page never loads). Pages that need a session (`/settings/`, `/share/<id>`, the auth callbacks) are client-only and get the SPA fallback page.
 - **API calls** go through the typed client in `web/src/lib/api/`, same-origin to `/api/*`. It adds the Supabase bearer token and a request id, retries with backoff, supports cancellation, parses SSE streams and turns every failure into a typed error the UI shows as a state (empty, loading, offline, error).
-- **The Worker** serves the files in `dist/`, proxies `/api/*` to the API, serves the Worker's own `/api/v2` routes, rate limits, sets the security headers and an enforced Content-Security-Policy (inline-script hashes come from the build), serves a real 404 page, and generates `robots.txt` and `sitemap.xml`. The arena is open (the pre-launch gate was switched off on 2026-12-15). The gate code is still there for a quick rollback: with `FORCE_WAITLIST` on (the constant in `worker.js`, or the Worker variable `FORCE_WAITLIST="true"`, which overrides it) **every** request (all paths, `/api/*` included) gets a temporary 302 to the waitlist at `early.dualmindlab.tech`; `?preview=dualmind-preview` sets a 30-day cookie that bypasses it and `?preview=off` clears it.
+- **The Worker** serves the files in `dist/`, proxies `/api/*` to the API, serves the Worker's own `/api/v2` routes, rate limits, sets the security headers and an enforced Content-Security-Policy (inline-script hashes come from the build), serves a real 404 page, and generates `robots.txt` and `sitemap.xml`. While the arena is in pre-launch, `FORCE_WAITLIST` in `worker.js` sends **every** request (all paths, `/api/*` included) to the waitlist at `early.dualmindlab.tech` with a temporary 302; `?preview=dualmind-preview` sets a 30-day cookie that bypasses it and `?preview=off` clears it. Set the constant to `false` (or the Worker variable `FORCE_WAITLIST="false"`, which overrides it) to open the arena.
 
 ## Project structure
 
@@ -176,7 +176,7 @@ Cloudflare Worker settings:
 
 The arena runs as the Cloudflare Worker **`dualmind-arena`** on the route `arena.dualmindlab.tech/*`.
 
-- **Cloudflare Workers Builds** is connected to this repository and builds the worker from GitHub (it reports as the `Workers Builds: dualmind-arena` check). It deploys `master` and publishes a preview alias URL for every other branch (`https://<branch-slug>-dualmind-arena.creharsh.workers.dev`; the waitlist gate is off, so no preview cookie is needed). See [ADR 0005](./docs/adr/0005-workers-builds-deploys-and-previews.md).
+- **Cloudflare Workers Builds** is connected to this repository and builds the worker from GitHub (it reports as the `Workers Builds: dualmind-arena` check). It deploys `master` and publishes a preview alias URL for every other branch (`https://<branch-slug>-dualmind-arena.creharsh.workers.dev`; add `?preview=dualmind-preview` once to pass the waitlist gate). See [ADR 0005](./docs/adr/0005-workers-builds-deploys-and-previews.md).
 - **Manual deploy** from a machine logged in to Cloudflare:
 
   ```bash
