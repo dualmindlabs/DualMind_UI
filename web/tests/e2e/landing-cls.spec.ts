@@ -108,6 +108,8 @@ for (const delayMs of [0, 1500]) {
 
     const shifts = (await read(page)).filter(shift => !shift.hadRecentInput);
     const total = shifts.reduce((sum, shift) => sum + shift.value, 0);
+    const probe = await page.evaluate(() => (window as unknown as { __probe: string[] }).__probe);
+    console.log(`leaderboard preview probe:\n${probe.join('\n')}`);
     console.log(
       `layout shifts (delay ${delayMs}): total ${total.toFixed(3)}\n${JSON.stringify(shifts, null, 1)}`,
     );
