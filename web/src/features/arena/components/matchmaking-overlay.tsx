@@ -61,6 +61,7 @@ export function MatchmakingOverlay({
   // Mount when it starts; unmount at once where there is nothing to fade.
   if (active && !mounted) setMounted(true);
   if (!active && mounted && !animated) setMounted(false);
+  if (!active && slow) setSlow(false);
 
   useEffect(() => {
     if (!mounted || !animated) return;
@@ -105,10 +106,7 @@ export function MatchmakingOverlay({
 
   // A long wait says so and offers a way out; it resets when the beat ends.
   useEffect(() => {
-    if (!active) {
-      setSlow(false);
-      return;
-    }
+    if (!active) return;
     const timer = window.setTimeout(() => setSlow(true), SLOW_HINT_MS);
     return () => window.clearTimeout(timer);
   }, [active]);
@@ -116,27 +114,22 @@ export function MatchmakingOverlay({
   // Fade out when the answers arrive.
   useEffect(() => {
     if (active || !mounted || !animated) return;
+    const done = () => {
+      setMounted(false);
+      setStep(0);
+    };
     const fade = playOn(root.current, [{ opacity: 1 }, { opacity: 0 }], {
       duration: 260,
       easing: EXPO,
       fill: 'forwards',
     });
-    if (!fade) {
-      // Nothing to fade (no element, no animation support): never leave the veil over the answers.
-      setMounted(false);
-      setStep(0);
-      return;
-    }
-    const done = () => {
-      setMounted(false);
-      setStep(0);
-    };
-    fade.onfinish = done;
-    // A fade that never reports back (hidden tab, cancelled animation) must not keep the veil.
-    const backstop = window.setTimeout(done, 600);
+    if (fade) fade.onfinish = done;
+    // Nothing to fade, or a fade that never reports back (hidden tab, cancelled animation): the
+    // veil must not stay over the answers.
+    const backstop = window.setTimeout(done, fade ? 600 : 0);
     return () => {
       window.clearTimeout(backstop);
-      fade.cancel();
+      fade?.cancel();
     };
   }, [active, mounted, animated]);
 
