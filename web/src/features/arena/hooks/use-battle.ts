@@ -73,10 +73,18 @@ const nextId = () => `turn-${Date.now().toString(36)}-${(sequence += 1)}`;
  * on the first prompt, calls the API (never retried: each call stores a comparison), plays the
  * progressive reveal, sends votes through the offline queue, and announces each state politely.
  */
-/** A 4xx that is about the prompt: too long (413) or a message that names the prompt. */
+/**
+ * A 4xx that is about the prompt: too long (413), a message that names the prompt, or one the
+ * server's safety pre-check declined (its sentence does not say "prompt", but only editing helps).
+ */
 export function isPromptRejection(error: unknown): boolean {
   if (!isApiErrorKind(error, 'validation')) return false;
-  return error.status === 413 || /\bprompt\b/i.test(error.message);
+  return (
+    error.status === 413 ||
+    error.code === 'REQUEST_DECLINED' ||
+    error.code === 'INPUT_LIMIT' ||
+    /\bprompt\b/i.test(error.message)
+  );
 }
 
 export function useBattle({

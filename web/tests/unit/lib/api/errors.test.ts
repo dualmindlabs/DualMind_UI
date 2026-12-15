@@ -412,4 +412,16 @@ describe('ai.error helpers', () => {
     expect(kindFromAiErrorCode('STREAM_ERROR')).toBe('server');
     expect(kindFromAiErrorCode(undefined)).toBe('server');
   });
+
+  it('maps the codes the API sends on its chat stream (ChatStreamRunner, ArenaController)', () => {
+    // The prompt was refused: the server's sentence is shown, and retrying the same prompt cannot help.
+    expect(kindFromAiErrorCode('REQUEST_DECLINED')).toBe('validation');
+    expect(kindFromAiErrorCode('INPUT_LIMIT')).toBe('validation');
+    expect(kindFromAiErrorCode('UNKNOWN_MODEL')).toBe('validation');
+    // The model went silent (504 from the stream runner).
+    expect(kindFromAiErrorCode('STREAM_TIMEOUT')).toBe('timeout');
+    // A provider failure, a cut-off or a refusal by the provider itself stay a calm server error.
+    expect(kindFromAiErrorCode('STREAM_ERROR')).toBe('server');
+    expect(kindFromAiErrorCode('STREAM_INCOMPLETE')).toBe('server');
+  });
 });

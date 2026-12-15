@@ -15,6 +15,20 @@ describe('isPromptRejection', () => {
     ).toBe(true);
   });
 
+  it('is true when the safety pre-check declined the prompt, whatever the sentence says', () => {
+    const declined = new ApiError({
+      kind: 'validation',
+      code: 'REQUEST_DECLINED',
+      message: 'DualMind cannot help with that request.',
+    });
+    expect(isPromptRejection(declined)).toBe(true);
+    expect(
+      isPromptRejection(
+        new ApiError({ kind: 'validation', code: 'INPUT_LIMIT', message: 'Too long.' }),
+      ),
+    ).toBe(true);
+  });
+
   it('is false for other 4xx errors and for other kinds', () => {
     expect(
       isPromptRejection(
