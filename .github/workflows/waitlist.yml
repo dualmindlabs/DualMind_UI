@@ -74,12 +74,21 @@ jobs:
       - name: Run Playwright tests and capture screenshots
         run: npx playwright test
 
+      # The same Worker code that production runs (worker.js, server/*.js) served on localhost with a
+      # real local D1 database, the built page, and fake Turnstile and webhook services behind it:
+      # the waitlist form in a browser (desktop and phone, accessibility), and the leads API
+      # (contact-sales, waitlist, delete my data) over HTTP. See e2e/harness.mjs.
+      - name: Run end-to-end tests against the real Worker
+        run: npm run test:e2e
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: waitlist-screenshots
-          path: waitlist-worker/screenshots/
+          path: |
+            waitlist-worker/screenshots/
+            waitlist-worker/screenshots-e2e/
           if-no-files-found: warn
           retention-days: 14
 
@@ -91,4 +100,6 @@ jobs:
           path: |
             waitlist-worker/playwright-report/
             waitlist-worker/test-results/
+            waitlist-worker/playwright-report-e2e/
+            waitlist-worker/test-results-e2e/
           retention-days: 7
