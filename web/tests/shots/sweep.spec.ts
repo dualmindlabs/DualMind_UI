@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, type Page, test } from '@playwright/test';
@@ -54,8 +54,11 @@ test.beforeEach(async ({ context, baseURL }) => {
   ]);
 });
 
-test.afterAll(() => {
-  writeFileSync(path.join(OUT, 'sweep-report.json'), JSON.stringify(findings, null, 2));
+// Findings are appended per test: a failed test restarts the worker and would lose a final write.
+test.afterEach(() => {
+  for (const finding of findings.splice(0)) {
+    appendFileSync(path.join(OUT, 'sweep-report.jsonl'), `${JSON.stringify(finding)}\n`);
+  }
 });
 
 function watch(page: Page, shot: string) {
@@ -125,6 +128,7 @@ async function audit(page: Page, shot: string) {
         if (!scroller) out.push({ kind: 'off-screen-right', detail: label(el) });
       }
       if (
+        !/sr-only/.test(String(el.className)) &&
         el.scrollWidth > el.clientWidth + 2 &&
         (style.overflowX === 'hidden' || style.overflowX === 'clip') &&
         style.textOverflow !== 'ellipsis'
@@ -188,16 +192,7 @@ for (const vp of VIEWPORTS) {
           await mockArena(page);
           await page.goto('/?arena=new');
           await expect(page.getByTestId('arena')).toBeVisible();
-          const tab = page
-            .getByRole('radio', { name: mode })
-            .or(page.getByRole('tab', { name: mode }));
-          if (
-            await tab
-              .first()
-              .isVisible()
-              .catch(() => false)
-          )
-            await tab.first().click();
+          await page.getByRole('radio', { name: mode }).check({ force: true });
           await shoot(page, name);
         });
 
@@ -208,16 +203,7 @@ for (const vp of VIEWPORTS) {
           await mockArena(page, { battleDelayMs: 20_000 });
           await page.goto('/?arena=new');
           await expect(page.getByTestId('arena')).toBeVisible();
-          const tab = page
-            .getByRole('radio', { name: mode })
-            .or(page.getByRole('tab', { name: mode }));
-          if (
-            await tab
-              .first()
-              .isVisible()
-              .catch(() => false)
-          )
-            await tab.first().click();
+          await page.getByRole('radio', { name: mode }).check({ force: true });
           const prompt = page.getByRole('textbox', { name: 'Your prompt' });
           await prompt.fill('hello');
           await page.keyboard.press('Enter');

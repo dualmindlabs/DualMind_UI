@@ -2,7 +2,7 @@ name: UI sweep
 
 # Every page and the arena modes and states at desktop 1440 and phone 360, light and dark, with
 # automatic checks (overflow, tiny or clipped text, broken images, unnamed controls, console
-# errors, failed requests). Artifacts: sweep-shots (PNGs and sweep-report.json).
+# errors, failed requests). Artifacts: sweep-shots (PNGs and sweep-report.jsonl).
 on:
   workflow_dispatch:
   pull_request:
@@ -56,8 +56,8 @@ jobs:
         if: always()
         working-directory: site/web
         run: |
-          test -f shots-out/sweep-report.json && node -e "
-          const f=require('./shots-out/sweep-report.json');const m={};
+          test -f shots-out/sweep-report.jsonl && node -e "
+          const f=require('fs').readFileSync('./shots-out/sweep-report.jsonl','utf8').trim().split('\\n').map(JSON.parse);const m={};
           for(const x of f){const k=x.kind+' | '+x.detail.slice(0,110);(m[k]??=new Set()).add(x.shot.split('__').slice(1).join('/'));}
           for(const [k,v] of Object.entries(m))console.log(k,'  <=',[...v].join(','));console.log('total',f.length)" || true
       - name: Upload
