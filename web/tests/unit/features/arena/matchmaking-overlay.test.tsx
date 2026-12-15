@@ -40,7 +40,7 @@ describe('MatchmakingOverlay', () => {
       vi.advanceTimersByTime(SLOW_HINT_MS + 10);
     });
     expect(screen.getByTestId('matchmaking-slow')).toHaveTextContent('taking longer than usual');
-    fireEvent.click(screen.getByRole('button', { name: 'Stop and try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop waiting' }));
     expect(onStop).toHaveBeenCalledTimes(1);
   });
 });

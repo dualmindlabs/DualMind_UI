@@ -140,7 +140,7 @@ export function MatchmakingOverlay({
       ref={root}
       aria-hidden={slow ? undefined : true}
       data-testid="matchmaking"
-      className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-bg/92 px-6"
+      className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-bg/97 px-6"
     >
       <div className="grid justify-items-center gap-8 text-center">
         <div className="flex items-center">
@@ -181,7 +181,7 @@ export function MatchmakingOverlay({
                   onClick={onStop}
                   className="min-h-11 rounded-full border border-line-strong bg-surface-2 px-5 text-ui font-medium text-fg hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
-                  Stop and try again
+                  Stop waiting
                 </button>
               ) : null}
             </div>
