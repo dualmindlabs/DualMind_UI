@@ -31,6 +31,27 @@ async function watchShifts(page: Page) {
     };
     const rect = (r: DOMRectReadOnly) =>
       `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+    // The leaderboard preview over time (state, height, children), to see what changes when.
+    const probe: string[] = [];
+    (window as unknown as { __probe: string[] }).__probe = probe;
+    let last = '';
+    const tick = () => {
+      const box = document.querySelector('[data-testid="leaderboard-preview"]');
+      const line = box
+        ? `${box.getAttribute('data-state')} h=${Math.round(box.getBoundingClientRect().height)} kids=${Array.from(
+            box.children,
+          )
+            .map(
+              c =>
+                `${c.className.toString().slice(0, 30)}:${Math.round(c.getBoundingClientRect().height)}`,
+            )
+            .join(' | ')}`
+        : 'absent';
+      if (line !== last) probe.push(`${Math.round(performance.now())}ms ${line}`);
+      last = line;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
     new PerformanceObserver(list => {
       for (const entry of list.getEntries() as unknown as Array<
         PerformanceEntry & {
