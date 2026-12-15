@@ -52,12 +52,14 @@ function view(live: LiveTurn, newBattle = vi.fn(), setDraft: (draft: string) => 
   );
 }
 
-describe('a battle a backup model answered', () => {
-  it('says why in one calm line, offers no vote and shows no model name', () => {
+describe('a battle that is not rated', () => {
+  it('shows a quiet one-line footnote (no scary banner, no backup wording), no vote and no model name', () => {
     const { container } = view(turn());
     expect(screen.getByTestId('unrated-note')).toHaveTextContent(
-      'One model was unavailable, so a backup answered. This battle is not rated.',
+      'This battle is not rated, so there is nothing to vote on.',
     );
+    expect(container.textContent).not.toMatch(/backup|System Note|unavailable/i);
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByTestId('vote-bar')).toBeNull();
     expect(screen.queryAllByTestId('pane-model')).toHaveLength(0);
     expect(screen.queryAllByTestId('pane-meta')).toHaveLength(0);
