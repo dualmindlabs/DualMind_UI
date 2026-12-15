@@ -86,7 +86,7 @@ jobs:
       # the job summary; reports are the `waitlist-lighthouse` artifact.
       - name: Start the preview server for Lighthouse
         run: |
-          npx vite preview --port 4175 --strictPort > "$RUNNER_TEMP/lh-preview.log" 2>&1 &
+          npx vite preview --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/lh-preview.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS -o /dev/null http://127.0.0.1:4175/; then exit 0; fi
             sleep 1
