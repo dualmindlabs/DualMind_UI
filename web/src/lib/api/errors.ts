@@ -330,7 +330,19 @@ export function errorFromResponse({
 
 /** Kind for an `ai.error` code (sent in a body or as a stream event). */
 export function kindFromAiErrorCode(code: string | undefined): ApiErrorKind {
-  if (code === 'INVALID_REQUEST') return 'validation';
+  // The prompt itself was refused: too long, unknown model, or declined by the safety pre-check
+  // (REQUEST_DECLINED). The server's own sentence says what to change, so it is shown, and a retry
+  // of the same prompt cannot help.
+  if (
+    code === 'INVALID_REQUEST' ||
+    code === 'INPUT_LIMIT' ||
+    code === 'REQUEST_DECLINED' ||
+    code === 'UNKNOWN_MODEL'
+  ) {
+    return 'validation';
+  }
+  // The model went silent: the stream runner's idle timeout (504).
+  if (code === 'STREAM_TIMEOUT') return 'timeout';
   if (code === 'UNAUTHORIZED') return 'auth';
   if (code === 'RATE_LIMITED') return 'rate_limited';
   return 'server';

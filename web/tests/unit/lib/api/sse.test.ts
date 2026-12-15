@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ApiError,
   type ChatStreamEvent,
+  getUserMessage,
   readChatStream,
   readSseStream,
   SseParser,
@@ -172,6 +173,75 @@ describe('readChatStream', () => {
       code: 'INVALID_REQUEST',
     });
   });
+
+  // The error events the API's stream runner and chat route really send (DualMind_Back ChatStreamRunner
+  // and ArenaController.StreamChat), whichever provider (Groq, Google, Workers AI, Claude) was behind them.
+  const apiError = (code: string, status: number, message: string) =>
+    `event: error\ndata: ${JSON.stringify({
+      object: 'ai.error',
+      type: 'https://arena.dualmindlab.tech/problems/x',
+      title: 'x',
+      status,
+      code,
+      message,
+      detail: message,
+      timestamp: '2026-12-15T05:00:00.0000000Z',
+    })}\n\n`;
+  const DECLINED =
+    'DualMind cannot help with that request. If you are working on defence or education, say so and ask about detection, prevention or how the threat works.';
+
+  it.each([
+    [
+      'STREAM_ERROR',
+      503,
+      'The model stopped with an error.',
+      'server',
+      'Something went wrong on our side. Please try again.',
+    ],
+    [
+      'STREAM_TIMEOUT',
+      504,
+      'The model stopped responding.',
+      'timeout',
+      'This is taking longer than it should. Please try again.',
+    ],
+    [
+      'STREAM_INCOMPLETE',
+      503,
+      'The stream ended before the answer was complete.',
+      'server',
+      'Something went wrong on our side. Please try again.',
+    ],
+    ['REQUEST_DECLINED', 400, DECLINED, 'validation', DECLINED],
+    [
+      'INPUT_LIMIT',
+      400,
+      'Prompt is too long (max 8000 characters).',
+      'validation',
+      'Prompt is too long (max 8000 characters).',
+    ],
+    [
+      'UNKNOWN_MODEL',
+      400,
+      'Unknown or inactive model.',
+      'validation',
+      'Unknown or inactive model.',
+    ],
+  ] as const)(
+    'a %s event after some text keeps the text and says the right thing',
+    async (code, status, message, kind, shown) => {
+      const { stream } = byteStream([delta('Hel'), apiError(code, status, message)]);
+      const seen: ChatStreamEvent[] = [];
+      const error = await rejectionOf(
+        (async () => {
+          for await (const event of readChatStream(stream)) seen.push(event);
+        })(),
+      );
+      expect(seen).toEqual([{ type: 'delta', text: 'Hel' }]);
+      expect(error).toMatchObject({ kind, code, message });
+      expect(getUserMessage(error)).toBe(shown);
+    },
+  );
 
   it('fails when the stream ends before done', async () => {
     const { stream } = byteStream([delta('cut')]);
