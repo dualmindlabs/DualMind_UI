@@ -317,7 +317,7 @@ test.describe('waitlist confirmation email', () => {
   test('is off by default: nothing is sent', async () => {
     const sent: string[] = [];
     const db = fakeDb();
-    const res = await handleSignup(post(), { DB: db }, { rateLimit: allow, sendEmail: async (_e: unknown, to: string) => { sent.push(to); } });
+    const res = await handleSignup(post(), { DB: db }, { rateLimit: allow, sendEmail: async (_e: unknown, to: string) => { sent.push(to); return true; } });
     expect(res.status).toBe(201);
     expect(sent).toEqual([]);
   });
@@ -325,7 +325,7 @@ test.describe('waitlist confirmation email', () => {
   test('sends once for a new address and not for a known one', async () => {
     const sent: string[] = [];
     const db = fakeDb();
-    const opts = { rateLimit: allow, sendEmail: async (_e: unknown, to: string) => { sent.push(to); } };
+    const opts = { rateLimit: allow, sendEmail: async (_e: unknown, to: string) => { sent.push(to); return true; } };
     await handleSignup(post(), { DB: db, ...on }, opts);
     await handleSignup(post(), { DB: db, ...on }, opts);
     expect(sent).toEqual(['ada@example.com']);
