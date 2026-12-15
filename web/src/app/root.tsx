@@ -3,6 +3,7 @@ import '@fontsource-variable/geist-mono/wght.css';
 import '@/styles/app.css';
 
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMonoLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useMatches } from 'react-router';
 
@@ -17,12 +18,18 @@ import { backgrounds } from '@/styles/tokens';
 import type { Route } from './+types/root';
 
 export const links: Route.LinksFunction = () => [
-  // The one file every page needs above the fold: Geist (display, UI and body: one variable file
-  // for every weight). Geist Mono (numbers and labels) is not preloaded: it competes with the CSS
-  // for the first bytes and its text swaps in from the fallback.
+  // The two files every page needs above the fold: Geist (display, UI and body: one variable file
+  // for every weight) and Geist Mono (numbers and labels).
   {
     rel: 'preload',
     href: geistLatin,
+    as: 'font',
+    type: 'font/woff2',
+    crossOrigin: 'anonymous',
+  },
+  {
+    rel: 'preload',
+    href: geistMonoLatin,
     as: 'font',
     type: 'font/woff2',
     crossOrigin: 'anonymous',
