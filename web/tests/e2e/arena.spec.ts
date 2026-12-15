@@ -532,7 +532,7 @@ test.describe('battles with the new API behaviour', () => {
     const turn = page.getByTestId('live-turn').first();
     await expect(turn).toHaveAttribute('data-phase', 'done', { timeout: 15_000 });
     await expect(turn.getByTestId('unrated-note')).toHaveText(
-      'One model was unavailable, so a backup answered. This battle is not rated.',
+      'This battle is not rated, so there is nothing to vote on.',
     );
     await expect(turn.getByTestId('vote-bar')).toHaveCount(0);
     await expect(turn.getByTestId('pane-model')).toHaveCount(0);

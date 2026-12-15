@@ -4,7 +4,7 @@ import type { Unrated } from './battle-machine';
 
 /** One calm line for a battle that cannot be voted on. It names no model (blind integrity). */
 export const UNRATED_NOTES: Readonly<Record<Unrated, string>> = {
-  fallback: 'One model was unavailable, so a backup answered. This battle is not rated.',
+  fallback: 'This battle is not rated, so there is nothing to vote on.',
   unknown: 'This battle is not rated, so there is nothing to vote on.',
   closed: 'This battle can no longer be voted on.',
 };

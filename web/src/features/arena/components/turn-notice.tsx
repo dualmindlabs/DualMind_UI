@@ -1,7 +1,7 @@
 import {
   CloudOff,
   Hourglass,
-  LifeBuoy,
+  Info,
   Lock,
   type LucideIcon,
   PencilLine,
@@ -76,12 +76,20 @@ function Callout({
   );
 }
 
-/** A battle that cannot be rated (a backup model answered, no comparison, or voting closed). */
+/**
+ * A battle that cannot be rated (no comparison, or voting closed). Deliberately quiet: a small
+ * muted footnote under the answers, not a callout. The line says only that there is nothing to
+ * vote on and names no model.
+ */
 export function UnratedNotice({ children }: { children: ReactNode }) {
   return (
-    <Callout tone="info" icon={LifeBuoy} title="Not a rated battle" testId="unrated-note-card">
+    <p
+      data-testid="unrated-note-card"
+      className="flex items-center gap-1.5 px-1 text-ui-sm text-fg-soft"
+    >
+      <Info aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={1.75} />
       <span data-testid="unrated-note">{children}</span>
-    </Callout>
+    </p>
   );
 }
 
