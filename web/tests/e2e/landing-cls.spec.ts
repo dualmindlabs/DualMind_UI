@@ -146,11 +146,9 @@ for (const { name: variant, css } of VARIANTS)
       console.log(
         `layout shifts (${variant}, delay ${delayMs}): total ${total.toFixed(3)}\n${JSON.stringify(shifts, null, 1)}`,
       );
-      // KNOWN ISSUE: one shift of about 0.49 lands the moment the leaderboard answers, blamed on the
-      // top-five list (div.surface-duel in leaderboard-preview.tsx) although the skeleton now has the
-      // loaded heights; its reported rects are clipped, so the real mover is still unidentified.
-      // Lighthouse measures the same value (CLS 0.5 on mobile). Until it is found this only guards
-      // against getting worse; the target is below 0.1.
-      if (variant === 'baseline') expect(total, JSON.stringify(shifts)).toBeLessThan(0.6);
+      // Root cause (found with the variants above): the skeleton cards carried `animate-pulse` and React
+      // turned them into the loaded cards in place; Chrome reported that as one 0.48 shift although no
+      // box moved. The pulse is now an overlay inside keyed cards, and the total stays under 0.1.
+      if (variant === 'baseline') expect(total, JSON.stringify(shifts)).toBeLessThan(0.1);
     });
   }
