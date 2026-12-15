@@ -82,8 +82,9 @@ export function LeaderboardPreview({ stats }: { stats: LiveStatsState }) {
             </div>
           ) : (
             <>
-              <div className="surface-duel min-h-80 animate-pulse" />
-              <div className="surface-duel min-h-80 animate-pulse" />
+              {/* As tall as the loaded card and the four rows, so the numbers arriving move nothing. */}
+              <div className="surface-duel min-h-[23rem] animate-pulse" />
+              <div className="surface-duel min-h-[23rem] animate-pulse" />
             </>
           )}
         </div>

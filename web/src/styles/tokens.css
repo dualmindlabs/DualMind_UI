@@ -338,11 +338,19 @@
 /* Keyframes for the animate-* utilities. Only transform and opacity move (section 6). */
 @theme {
   --animate-rise: dm-rise var(--dur-cinematic) var(--ease-out-expo) both;
+  /* Rise without the fade: the text is painted (and counts as the page's largest paint) at once. */
+  --animate-slide: dm-slide var(--dur-cinematic) var(--ease-out-expo) both;
   --animate-grow: dm-grow var(--dur-base) var(--ease-out-expo) both;
 
   @keyframes dm-rise {
     from {
       opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes dm-slide {
+    from {
       transform: translateY(14px);
     }
   }

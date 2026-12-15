@@ -81,6 +81,27 @@ jobs:
       - name: Run end-to-end tests against the real Worker
         run: npm run test:e2e
 
+      # Lighthouse (mobile, simulated throttling) on the prerendered page, served by `vite preview`.
+      # Accessibility and SEO must be 100; performance and layout shift only warn. The scores are in
+      # the job summary; reports are the `waitlist-lighthouse` artifact.
+      - name: Start the preview server for Lighthouse
+        run: |
+          npx vite preview --port 4175 --strictPort > "$RUNNER_TEMP/lh-preview.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:4175/; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/lh-preview.log"
+          exit 1
+
+      - name: Lighthouse CI (waitlist page, mobile)
+        uses: treosh/lighthouse-ci-action@12.6.2
+        with:
+          urls: http://127.0.0.1:4175/
+          configPath: ./waitlist-worker/lighthouserc.json
+          uploadArtifacts: true
+          artifactName: waitlist-lighthouse
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7
