@@ -190,8 +190,8 @@ describe('LiveTurnView after the vote', () => {
       expect(within(chip).getByTestId('receipt-hash')).toHaveTextContent('7f3a9c21…90e4');
       const button = within(chip).getByRole('button', { name: /Vote receipt, entry 42/ });
       // The label gives the first 8 characters, not all 64 for a screen reader to spell out.
-      expect(button).toHaveAccessibleName(expect.stringContaining('hash 7f3a9c21.'));
-      expect(button).not.toHaveAccessibleName(expect.stringContaining(hash));
+      expect(button).toHaveAccessibleName(/hash 7f3a9c21\./);
+      expect(button).not.toHaveAccessibleName(new RegExp(hash));
       await userEvent.click(button);
       expect(writeText).toHaveBeenCalledWith(hash);
       expect(within(chip).getByRole('link', { name: 'How to verify' })).toHaveAttribute(
