@@ -356,7 +356,7 @@ jobs:
       - name: Lighthouse CI (/, mobile)
         id: lighthouse
         if: ${{ matrix.shard == 1 && !cancelled() && steps.build.outcome == 'success' }}
-        uses: treosh/lighthouse-ci-action@12.6.2
+        uses: treosh/lighthouse-ci-action@13.8.0
         with:
           # ?preview= sets the preview cookie on the first response, so the robots.txt fetch passes
           # the waitlist gate too (extraHeaders in lighthouserc.json cover the page itself).
